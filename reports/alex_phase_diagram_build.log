@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/root/autodl-tmp/chemeleon2/code/scripts/build_alex_phase_diagram.py", line 14, in <module>
+    from chemeleon.utils import LMDBGZSerializer
+ModuleNotFoundError: No module named 'chemeleon'

@@ -1,0 +1,1329 @@
+Seed set to 42
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)
+Running with config: data:
+  _target_: src.data.datamodule.DataModule
+  data_dir: ${paths.data_dir}/mp-20
+  batch_size: 5
+  dataset_type: mp_20
+  target_condition: null
+  mace_features: false
+  num_workers: 4
+  pin_memory: false
+rl_module:
+  _target_: src.rl_module.rl_module.RLModule
+  ldm_ckpt_path: ${hub:mp_20_ldm_base}
+  vae_ckpt_path: ${hub:mp_20_vae}
+  rl_configs:
+    clip_ratio: 0.001
+    kl_weight: 1.0
+    entropy_weight: 1.0e-05
+    num_group_samples: 64
+    group_reward_norm: true
+    num_inner_batch: 2
+  reward_fn:
+    _target_: src.rl_module.reward.ReinforceReward
+    normalize_fn: std
+    eps: 0.0001
+    reference_dataset: mp-20
+    components:
+    - _target_: src.rl_module.components.CreativityReward
+      weight: 1.0
+      normalize_fn: null
+    - _target_: src.rl_module.components.EnergyReward
+      weight: 1.0
+      normalize_fn: norm
+    - _target_: src.rl_module.components.StructureDiversityReward
+      weight: 0.1
+      normalize_fn: norm
+    - _target_: src.rl_module.components.CompositionDiversityReward
+      weight: 1.0
+      normalize_fn: norm
+  sampling_configs:
+    sampler: ddim
+    sampling_steps: 50
+    eta: 1.0
+    cfg_scale: 2.0
+    collect_trajectory: true
+    progress: false
+  optimizer:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 1.0e-05
+    weight_decay: 0.0
+  scheduler: ${scheduler}
+callbacks:
+  model_checkpoint:
+    _target_: lightning.pytorch.callbacks.ModelCheckpoint
+    verbose: false
+    save_last: true
+    save_top_k: 1
+    mode: max
+    auto_insert_metric_name: false
+    dirpath: ${paths.output_dir}/checkpoints
+    filename: epoch{epoch:02d}-step{step:06d}-val_reward{val/reward:.2f}
+    monitor: val/reward
+    every_n_train_steps: ${trainer.log_every_n_steps}
+  early_stopping:
+    _target_: lightning.pytorch.callbacks.EarlyStopping
+    monitor: val/reward
+    min_delta: 0.0
+    patience: 20
+    verbose: false
+    mode: max
+    strict: true
+    check_finite: true
+    stopping_threshold: null
+    divergence_threshold: null
+    check_on_train_epoch_end: null
+    log_rank_zero_only: true
+  model_summary:
+    _target_: lightning.pytorch.callbacks.RichModelSummary
+    max_depth: -1
+scheduler:
+  _target_: torch.optim.lr_scheduler.ConstantLR
+  _partial_: true
+  factor: 1.0
+paths:
+  root_dir: .
+  data_dir: ${paths.root_dir}/data/
+  log_dir: ${paths.root_dir}/logs/
+  output_dir: ${hydra:runtime.output_dir}
+  work_dir: ${hydra:runtime.cwd}
+trainer:
+  _target_: lightning.pytorch.trainer.Trainer
+  default_root_dir: ${paths.output_dir}
+  max_steps: 100
+  strategy: ddp
+  accelerator: gpu
+  devices: 1
+  gradient_clip_val: null
+  limit_val_batches: 1
+  log_every_n_steps: 1
+  val_check_interval: 10
+  deterministic: false
+logger:
+  wandb:
+    log_model: false
+    name: rl_dng_grpo
+task_name: train_rl
+ckpt_path: null
+seed: 42
+
+Data directory: ./data//mp-20
+[[36m2026-12-26 22:59:40,133[0m][[34mhuggingface_hub.file_download[0m][[33mWARNING[0m] - Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)[0m
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)
+[[36m2026-12-26 22:59:40,139[0m][[34mhuggingface_hub.file_download[0m][[33mWARNING[0m] - Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)[0m
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)
+[[36m2026-12-26 22:59:40,253[0m][[34mhuggingface_hub.file_download[0m][[33mWARNING[0m] - Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)[0m
+UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+Loaded reference 45229 structures
+Loaded phase diagram from /root/autodl-tmp/chemeleon2/code/benchmarks/assets/ppd-mp_all_entries_uncorrected_250409.pkl.gz with 25457 entries
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Using medium MPA-0 model as default MACE-MP model, to use previous (before 3.10) default model please specify 'medium' as model argument
+Using Materials Project MACE for MACECalculator with /root/.cache/mace/macempa0mediummodel
+Using float32 for MACECalculator, which is faster but less accurate. Recommended for MD. Use float64 for geometry optimization.
+[[36m2026-12-26 23:00:18,708[0m][[34mroot[0m][[32mINFO[0m] - CUDA version: 12.4, CUDA device: 0[0m
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'denoiser' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['denoiser'])`.
+Trainer already configured with model summary callbacks: [<class 'lightning.pytorch.callbacks.rich_model_summary.RichModelSummary'>]. Skipping setting a default `ModelSummary` callback.
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+`Trainer(limit_val_batches=1)` was configured so 1 batch will be used.
+You are using a CUDA device ('NVIDIA A800-SXM4-80GB') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
+Initializing distributed: GLOBAL_RANK: 0, MEMBER: 1/1
+----------------------------------------------------------------------------------------------------
+distributed_backend=nccl
+All distributed processes registered. Starting with 1 processes
+----------------------------------------------------------------------------------------------------
+
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Using head default out of ['default']
+Default dtype float32 does not match model dtype float64, converting models to float32.
+Loaded VAE from checkpoints/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt
+Loaded LDM from checkpoints/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt
+┏━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━┳━━━━━┳━━━━┓
+┃    ┃ Name                                                    ┃ T… ┃ Pa… ┃ M… ┃
+┡━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━╇━━━━━╇━━━━┩
+│ 0  │ reward_fn                                               │ R… │   0 │ t… │
+│ 1  │ reward_fn.components                                    │ M… │   0 │ t… │
+│ 2  │ reward_fn.components.0                                  │ C… │   0 │ t… │
+│ 3  │ reward_fn.components.1                                  │ E… │   0 │ t… │
+│ 4  │ reward_fn.components.2                                  │ S… │   0 │ t… │
+│ 5  │ reward_fn.components.3                                  │ C… │   0 │ t… │
+│ 6  │ ldm                                                     │ L… │ 180 │ t… │
+│    │                                                         │    │   M │    │
+│ 7  │ ldm.denoiser                                            │ D… │ 129 │ e… │
+│    │                                                         │    │   M │    │
+│ 8  │ ldm.denoiser.x_embedder                                 │ L… │ 6.9 │ e… │
+│    │                                                         │    │   K │    │
+│ 9  │ ldm.denoiser.t_embedder                                 │ T… │ 787 │ e… │
+│    │                                                         │    │   K │    │
+│ 10 │ ldm.denoiser.t_embedder.mlp                             │ S… │ 787 │ e… │
+│    │                                                         │    │   K │    │
+│ 11 │ ldm.denoiser.t_embedder.mlp.0                           │ L… │ 197 │ e… │
+│    │                                                         │    │   K │    │
+│ 12 │ ldm.denoiser.t_embedder.mlp.1                           │ S… │   0 │ e… │
+│ 13 │ ldm.denoiser.t_embedder.mlp.2                           │ L… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 14 │ ldm.denoiser.blocks                                     │ M… │ 127 │ e… │
+│    │                                                         │    │   M │    │
+│ 15 │ ldm.denoiser.blocks.0                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 16 │ ldm.denoiser.blocks.0.norm1                             │ L… │   0 │ e… │
+│ 17 │ ldm.denoiser.blocks.0.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 18 │ ldm.denoiser.blocks.0.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 19 │ ldm.denoiser.blocks.0.norm2                             │ L… │   0 │ e… │
+│ 20 │ ldm.denoiser.blocks.0.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 21 │ ldm.denoiser.blocks.0.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 22 │ ldm.denoiser.blocks.0.mlp.act                           │ G… │   0 │ e… │
+│ 23 │ ldm.denoiser.blocks.0.mlp.drop1                         │ D… │   0 │ e… │
+│ 24 │ ldm.denoiser.blocks.0.mlp.norm                          │ I… │   0 │ e… │
+│ 25 │ ldm.denoiser.blocks.0.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 26 │ ldm.denoiser.blocks.0.mlp.drop2                         │ D… │   0 │ e… │
+│ 27 │ ldm.denoiser.blocks.0.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 28 │ ldm.denoiser.blocks.0.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 29 │ ldm.denoiser.blocks.0.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 30 │ ldm.denoiser.blocks.1                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 31 │ ldm.denoiser.blocks.1.norm1                             │ L… │   0 │ e… │
+│ 32 │ ldm.denoiser.blocks.1.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 33 │ ldm.denoiser.blocks.1.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 34 │ ldm.denoiser.blocks.1.norm2                             │ L… │   0 │ e… │
+│ 35 │ ldm.denoiser.blocks.1.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 36 │ ldm.denoiser.blocks.1.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 37 │ ldm.denoiser.blocks.1.mlp.act                           │ G… │   0 │ e… │
+│ 38 │ ldm.denoiser.blocks.1.mlp.drop1                         │ D… │   0 │ e… │
+│ 39 │ ldm.denoiser.blocks.1.mlp.norm                          │ I… │   0 │ e… │
+│ 40 │ ldm.denoiser.blocks.1.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 41 │ ldm.denoiser.blocks.1.mlp.drop2                         │ D… │   0 │ e… │
+│ 42 │ ldm.denoiser.blocks.1.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 43 │ ldm.denoiser.blocks.1.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 44 │ ldm.denoiser.blocks.1.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 45 │ ldm.denoiser.blocks.2                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 46 │ ldm.denoiser.blocks.2.norm1                             │ L… │   0 │ e… │
+│ 47 │ ldm.denoiser.blocks.2.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 48 │ ldm.denoiser.blocks.2.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 49 │ ldm.denoiser.blocks.2.norm2                             │ L… │   0 │ e… │
+│ 50 │ ldm.denoiser.blocks.2.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 51 │ ldm.denoiser.blocks.2.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 52 │ ldm.denoiser.blocks.2.mlp.act                           │ G… │   0 │ e… │
+│ 53 │ ldm.denoiser.blocks.2.mlp.drop1                         │ D… │   0 │ e… │
+│ 54 │ ldm.denoiser.blocks.2.mlp.norm                          │ I… │   0 │ e… │
+│ 55 │ ldm.denoiser.blocks.2.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 56 │ ldm.denoiser.blocks.2.mlp.drop2                         │ D… │   0 │ e… │
+│ 57 │ ldm.denoiser.blocks.2.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 58 │ ldm.denoiser.blocks.2.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 59 │ ldm.denoiser.blocks.2.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 60 │ ldm.denoiser.blocks.3                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 61 │ ldm.denoiser.blocks.3.norm1                             │ L… │   0 │ e… │
+│ 62 │ ldm.denoiser.blocks.3.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 63 │ ldm.denoiser.blocks.3.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 64 │ ldm.denoiser.blocks.3.norm2                             │ L… │   0 │ e… │
+│ 65 │ ldm.denoiser.blocks.3.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 66 │ ldm.denoiser.blocks.3.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 67 │ ldm.denoiser.blocks.3.mlp.act                           │ G… │   0 │ e… │
+│ 68 │ ldm.denoiser.blocks.3.mlp.drop1                         │ D… │   0 │ e… │
+│ 69 │ ldm.denoiser.blocks.3.mlp.norm                          │ I… │   0 │ e… │
+│ 70 │ ldm.denoiser.blocks.3.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 71 │ ldm.denoiser.blocks.3.mlp.drop2                         │ D… │   0 │ e… │
+│ 72 │ ldm.denoiser.blocks.3.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 73 │ ldm.denoiser.blocks.3.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 74 │ ldm.denoiser.blocks.3.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 75 │ ldm.denoiser.blocks.4                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 76 │ ldm.denoiser.blocks.4.norm1                             │ L… │   0 │ e… │
+│ 77 │ ldm.denoiser.blocks.4.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 78 │ ldm.denoiser.blocks.4.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 79 │ ldm.denoiser.blocks.4.norm2                             │ L… │   0 │ e… │
+│ 80 │ ldm.denoiser.blocks.4.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 81 │ ldm.denoiser.blocks.4.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 82 │ ldm.denoiser.blocks.4.mlp.act                           │ G… │   0 │ e… │
+│ 83 │ ldm.denoiser.blocks.4.mlp.drop1                         │ D… │   0 │ e… │
+│ 84 │ ldm.denoiser.blocks.4.mlp.norm                          │ I… │   0 │ e… │
+│ 85 │ ldm.denoiser.blocks.4.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 86 │ ldm.denoiser.blocks.4.mlp.drop2                         │ D… │   0 │ e… │
+│ 87 │ ldm.denoiser.blocks.4.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 88 │ ldm.denoiser.blocks.4.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 89 │ ldm.denoiser.blocks.4.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 90 │ ldm.denoiser.blocks.5                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 91 │ ldm.denoiser.blocks.5.norm1                             │ L… │   0 │ e… │
+│ 92 │ ldm.denoiser.blocks.5.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 93 │ ldm.denoiser.blocks.5.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 94 │ ldm.denoiser.blocks.5.norm2                             │ L… │   0 │ e… │
+│ 95 │ ldm.denoiser.blocks.5.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 96 │ ldm.denoiser.blocks.5.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 97 │ ldm.denoiser.blocks.5.mlp.act                           │ G… │   0 │ e… │
+│ 98 │ ldm.denoiser.blocks.5.mlp.drop1                         │ D… │   0 │ e… │
+│ 99 │ ldm.denoiser.blocks.5.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.5.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.5.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.5.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.5.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.5.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.6.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.7.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.8.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.9.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10                                  │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.norm1                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.attn                             │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.attn.out_proj                    │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.10.norm2                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp                              │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.mlp.fc1                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.mlp.act                          │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp.drop1                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp.norm                         │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp.fc2                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.mlp.drop2                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.adaLN_modulation                 │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.adaLN_modulation.0               │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.adaLN_modulation.1               │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11                                  │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.norm1                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.attn                             │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.attn.out_proj                    │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.11.norm2                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp                              │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.mlp.fc1                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.mlp.act                          │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp.drop1                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp.norm                         │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp.fc2                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.mlp.drop2                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.adaLN_modulation                 │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.adaLN_modulation.0               │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.adaLN_modulation.1               │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.final_layer                                │ F… │ 1.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.final_layer.norm_final                     │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.final_layer.linear                         │ L… │ 12… │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.final_layer.adaLN_modulation               │ S… │ 1.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.final_layer.adaLN_modulation.0             │ S… │   0 │ e… │
+│ 2… │ ldm.denoiser.final_layer.adaLN_modulation.1             │ L… │ 1.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae                                                 │ V… │ 51… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder                                         │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.atom_type_embedder                      │ E… │ 51… │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.lattices_embedder                       │ S… │ 267 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.lattices_embedder.0                     │ L… │ 4.6 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.lattices_embedder.1                     │ S… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.lattices_embedder.2                     │ L… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder                    │ S… │ 264 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder.0                  │ L… │ 1.5 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder.1                  │ S… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder.2                  │ L… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer                             │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers                      │ M… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.7                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.encoder.transformer.layers.7.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.encoder.transformer.layers.7.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.encoder.transformer.norm                        │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder                                         │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer                             │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers                      │ M… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.norm                        │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.atom_types_head                         │ L… │ 51… │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.frac_coords_head                        │ L… │ 1.5 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.lattice_head                            │ L… │ 3.1 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.quant_conv                                      │ L… │ 8.2 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.post_quant_conv                                 │ L… │ 4.1 │ e… │
+│    │                                                         │    │   K │    │
+└────┴─────────────────────────────────────────────────────────┴────┴─────┴────┘
+Trainable params: 129 M                                                         
+Non-trainable params: 51.1 M                                                    
+Total params: 180 M                                                             
+Total estimated model params size (MB): 722                                     
+Modules in train mode: 7                                                        
+Modules in eval mode: 393                                                       
+Sanity Checking: |          | 0/? [00:00<?, ?it/s]Sanity Checking:   0%|          | 0/1 [00:00<?, ?it/s]Sanity Checking DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Dy1 Ag2: Unable to get decomposition for PDEntry : Yb1 Dy1 Ag2 with energy = -13.2160
+Error calculating energy above hull for Ba1 Sr1 Yb2: Unable to get decomposition for PDEntry : Ba1 Sr1 Yb2 with energy = -6.5685
+Error calculating energy above hull for Ac1 Yb1 In2: Unable to get decomposition for PDEntry : Ac1 Yb1 In2 with energy = -12.9255
+Error calculating energy above hull for Yb3 Pd3 Pb3: Unable to get decomposition for PDEntry : Yb3 Pd3 Pb3 with energy = -37.2871
+Sanity Checking DataLoader 0: 100%|██████████| 1/1 [00:40<00:00,  0.02it/s]                                                                           Training: |          | 0/? [00:00<?, ?it/s]Training:   0%|          | 0/100 [00:00<?, ?it/s]Epoch 0:   0%|          | 0/100 [00:00<?, ?it/s] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for K2 Yb2 Cu2 Te6: Unable to get decomposition for PDEntry : K2 Yb2 Cu2 Te6 with energy = -40.9711
+Error calculating energy above hull for Yb3 Ni9: Unable to get decomposition for PDEntry : Yb3 Ni9 with energy = -38.6965
+Error calculating energy above hull for Yb3 Al6 Cu3: Unable to get decomposition for PDEntry : Yb3 Al6 Cu3 with energy = -31.8158
+Error calculating energy above hull for Yb4 Ge4 Pt4: Unable to get decomposition for PDEntry : Yb4 Ge4 Pt4 with energy = -60.7068
+Epoch 0:   1%|          | 1/100 [00:51<1:25:06,  0.02it/s]Epoch 0:   1%|          | 1/100 [00:51<1:25:06,  0.02it/s, train/scaled_loss=1.1e-5, train/loss=0.000552, train/sorrogate_objective=-0.000695, train/kl_div=1.8e-5, train/entropy=16.10, train/log_ratio=-0.00181, train/ratio=0.998, train/reward=1.780, train/advantages=-4.69e-8]UserWarning: `ModelCheckpoint(monitor='val/reward')` could not find the monitored key in the returned metrics: ['train/scaled_loss', 'train/loss', 'train/sorrogate_objective', 'train/kl_div', 'train/entropy', 'train/log_ratio', 'train/ratio', 'train/reward', 'train/advantages', 'epoch', 'step']. HINT: Did you call `log('val/reward', value)` in the `LightningModule`?
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Sn1 Au1: Unable to get decomposition for PDEntry : Yb2 Sn1 Au1 with energy = -13.5191
+Error calculating energy above hull for Yb1 Tm3: Unable to get decomposition for PDEntry : Yb1 Tm3 with energy = -14.5511
+Error calculating energy above hull for Yb2 In1 Hg1: Unable to get decomposition for PDEntry : Yb2 In1 Hg1 with energy = -8.3425
+Error calculating energy above hull for Yb1 Sc1 Zn2: Unable to get decomposition for PDEntry : Yb1 Sc1 Zn2 with energy = -11.5898
+Error calculating energy above hull for Yb1 Cd1 Ag2: Unable to get decomposition for PDEntry : Yb1 Cd1 Ag2 with energy = -9.4098
+Error calculating energy above hull for Yb1 Cd1 Fe4: Unable to get decomposition for PDEntry : Yb1 Cd1 Fe4 with energy = -35.5656
+Error calculating energy above hull for Yb2 Ag2 In2: Unable to get decomposition for PDEntry : Yb2 Ag2 In2 with energy = -16.3578
+Error calculating energy above hull for Yb1 Pa1 O4: Unable to get decomposition for PDEntry : Yb1 Pa1 O4 with energy = -50.0996
+Error calculating energy above hull for Yb1 In1 Ni4: Unable to get decomposition for PDEntry : Yb1 In1 Ni4 with energy = -29.4176
+Epoch 0:   2%|▏         | 2/100 [01:45<1:26:07,  0.02it/s, train/scaled_loss=1.1e-5, train/loss=0.000552, train/sorrogate_objective=-0.000695, train/kl_div=1.8e-5, train/entropy=16.10, train/log_ratio=-0.00181, train/ratio=0.998, train/reward=1.780, train/advantages=-4.69e-8]Epoch 0:   2%|▏         | 2/100 [01:45<1:26:07,  0.02it/s, train/scaled_loss=1.77e-5, train/loss=0.000887, train/sorrogate_objective=-0.00103, train/kl_div=1.51e-5, train/entropy=16.10, train/log_ratio=6.06e-5, train/ratio=1.000, train/reward=1.780, train/advantages=8.79e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Ga3 Pt1: Unable to get decomposition for PDEntry : Yb1 Ga3 Pt1 with energy = -20.2051
+Error calculating energy above hull for Yb1 Fe2 Ge2: Unable to get decomposition for PDEntry : Yb1 Fe2 Ge2 with energy = -18.3519
+Error calculating energy above hull for Yb1 Ga3 Au1: Unable to get decomposition for PDEntry : Yb1 Ga3 Au1 with energy = -16.5616
+Error calculating energy above hull for Cs1 Yb1 Cl3: Unable to get decomposition for PDEntry : Cs1 Yb1 Cl3 with energy = -19.5681
+Error calculating energy above hull for Sr1 Sc1 Yb1 Pb1 O6: Unable to get decomposition for PDEntry : Sr1 Sc1 Yb1 Pb1 O6 with energy = -52.8074
+Error calculating energy above hull for Rb3 Yb1: Unable to get decomposition for PDEntry : Rb3 Yb1 with energy = -3.6320
+Error calculating energy above hull for Yb1 Nd1 Hg2: Unable to get decomposition for PDEntry : Yb1 Nd1 Hg2 with energy = -9.1700
+Error calculating energy above hull for Yb2 Cu2: Unable to get decomposition for PDEntry : Yb2 Cu2 with energy = -12.1091
+Error calculating energy above hull for Ba3 Yb1: Unable to get decomposition for PDEntry : Ba3 Yb1 with energy = -7.1073
+Epoch 0:   3%|▎         | 3/100 [02:32<1:22:17,  0.02it/s, train/scaled_loss=1.77e-5, train/loss=0.000887, train/sorrogate_objective=-0.00103, train/kl_div=1.51e-5, train/entropy=16.10, train/log_ratio=6.06e-5, train/ratio=1.000, train/reward=1.780, train/advantages=8.79e-8]Epoch 0:   3%|▎         | 3/100 [02:32<1:22:17,  0.02it/s, train/scaled_loss=1.26e-5, train/loss=0.000631, train/sorrogate_objective=-0.000785, train/kl_div=5.51e-6, train/entropy=15.90, train/log_ratio=-0.000142, train/ratio=1.000, train/reward=1.640, train/advantages=8.05e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Zn1 In1: Unable to get decomposition for PDEntry : Yb2 Zn1 In1 with energy = -8.6869
+Error calculating energy above hull for Yb2 B2 O6: Unable to get decomposition for PDEntry : Yb2 B2 O6 with energy = -67.4426
+Error calculating energy above hull for Yb2 Ge2 Au2: Unable to get decomposition for PDEntry : Yb2 Ge2 Au2 with energy = -19.5491
+Error calculating energy above hull for Yb1 B2 Ru3: Unable to get decomposition for PDEntry : Yb1 B2 Ru3 with energy = -44.6636
+Error calculating energy above hull for Yb1 Y1 Al4: Unable to get decomposition for PDEntry : Yb1 Y1 Al4 with energy = -25.4909
+Error calculating energy above hull for Yb1 Fe2 B2 C1: Unable to get decomposition for PDEntry : Yb1 Fe2 B2 C1 with energy = -36.7505
+Error calculating energy above hull for Yb1 Cu5: Unable to get decomposition for PDEntry : Yb1 Cu5 with energy = -22.7782
+Epoch 0:   4%|▍         | 4/100 [03:27<1:23:01,  0.02it/s, train/scaled_loss=1.26e-5, train/loss=0.000631, train/sorrogate_objective=-0.000785, train/kl_div=5.51e-6, train/entropy=15.90, train/log_ratio=-0.000142, train/ratio=1.000, train/reward=1.640, train/advantages=8.05e-8]Epoch 0:   4%|▍         | 4/100 [03:27<1:23:01,  0.02it/s, train/scaled_loss=2.9e-6, train/loss=0.000145, train/sorrogate_objective=-0.000302, train/kl_div=3.14e-6, train/entropy=16.00, train/log_ratio=-6.34e-5, train/ratio=1.000, train/reward=1.630, train/advantages=9.69e-8]  UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb4 Ga4 Ni4: Unable to get decomposition for PDEntry : Yb4 Ga4 Ni4 with energy = -46.7388
+Error calculating energy above hull for Yb4 Si4 Rh4: Unable to get decomposition for PDEntry : Yb4 Si4 Rh4 with energy = -58.7581
+Error calculating energy above hull for Yb6 Sn10: Unable to get decomposition for PDEntry : Yb6 Sn10 with energy = -48.0870
+Error calculating energy above hull for Ca1 Yb1 Tl2: Unable to get decomposition for PDEntry : Ca1 Yb1 Tl2 with energy = -10.0444
+Epoch 0:   5%|▌         | 5/100 [04:22<1:22:58,  0.02it/s, train/scaled_loss=2.9e-6, train/loss=0.000145, train/sorrogate_objective=-0.000302, train/kl_div=3.14e-6, train/entropy=16.00, train/log_ratio=-6.34e-5, train/ratio=1.000, train/reward=1.630, train/advantages=9.69e-8]Epoch 0:   5%|▌         | 5/100 [04:22<1:22:59,  0.02it/s, train/scaled_loss=3.7e-6, train/loss=0.000185, train/sorrogate_objective=-0.000342, train/kl_div=3.08e-6, train/entropy=16.00, train/log_ratio=-0.000115, train/ratio=1.000, train/reward=1.810, train/advantages=7.41e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb4 Pd4: Unable to get decomposition for PDEntry : Yb4 Pd4 with energy = -28.6635
+Epoch 0:   6%|▌         | 6/100 [05:14<1:22:05,  0.02it/s, train/scaled_loss=3.7e-6, train/loss=0.000185, train/sorrogate_objective=-0.000342, train/kl_div=3.08e-6, train/entropy=16.00, train/log_ratio=-0.000115, train/ratio=1.000, train/reward=1.810, train/advantages=7.41e-8]Epoch 0:   6%|▌         | 6/100 [05:14<1:22:05,  0.02it/s, train/scaled_loss=2.13e-6, train/loss=0.000107, train/sorrogate_objective=-0.000265, train/kl_div=1.66e-6, train/entropy=16.00, train/log_ratio=-9.01e-5, train/ratio=1.000, train/reward=1.580, train/advantages=-9.2e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb5 Mg1: Unable to get decomposition for PDEntry : Yb5 Mg1 with energy = -9.0124
+Error calculating energy above hull for Yb2 Zn4: Unable to get decomposition for PDEntry : Yb2 Zn4 with energy = -8.8655
+Error calculating energy above hull for Yb1 Cu3 Pd2: Unable to get decomposition for PDEntry : Yb1 Cu3 Pd2 with energy = -19.1488
+Error calculating energy above hull for Yb2 Fe8 Si4: Unable to get decomposition for PDEntry : Yb2 Fe8 Si4 with energy = -88.8725
+Error calculating energy above hull for Yb2 Fe8 Ge4: Unable to get decomposition for PDEntry : Yb2 Fe8 Ge4 with energy = -60.3085
+Error calculating energy above hull for Yb1 Ni1 C2: Unable to get decomposition for PDEntry : Yb1 Ni1 C2 with energy = -26.7802
+Error calculating energy above hull for Yb1 Sc1 Hg2: Unable to get decomposition for PDEntry : Yb1 Sc1 Hg2 with energy = -10.4408
+Error calculating energy above hull for Yb4 Ti2 Mn2 O12: Unable to get decomposition for PDEntry : Yb4 Ti2 Mn2 O12 with energy = -149.5782
+Epoch 0:   7%|▋         | 7/100 [06:07<1:21:27,  0.02it/s, train/scaled_loss=2.13e-6, train/loss=0.000107, train/sorrogate_objective=-0.000265, train/kl_div=1.66e-6, train/entropy=16.00, train/log_ratio=-9.01e-5, train/ratio=1.000, train/reward=1.580, train/advantages=-9.2e-8]Epoch 0:   7%|▋         | 7/100 [06:07<1:21:27,  0.02it/s, train/scaled_loss=1.25e-6, train/loss=6.26e-5, train/sorrogate_objective=-0.000222, train/kl_div=1.33e-6, train/entropy=16.00, train/log_ratio=0.000159, train/ratio=1.000, train/reward=1.880, train/advantages=-1.34e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb4 Mn4 O12: Unable to get decomposition for PDEntry : Yb4 Mn4 O12 with energy = -117.1188
+Error calculating energy above hull for Yb4 Zn4 Pt4: Unable to get decomposition for PDEntry : Yb4 Zn4 Pt4 with energy = -46.2960
+Error calculating energy above hull for Yb3 Ni9: Unable to get decomposition for PDEntry : Yb3 Ni9 with energy = -39.3567
+Error calculating energy above hull for Yb4 As4 Pt4: Unable to get decomposition for PDEntry : Yb4 As4 Pt4 with energy = -53.0625
+Error calculating energy above hull for Yb1 Nb1 N2: Unable to get decomposition for PDEntry : Yb1 Nb1 N2 with energy = -17.3509
+Error calculating energy above hull for Yb2 In4 Ni2: Unable to get decomposition for PDEntry : Yb2 In4 Ni2 with energy = -17.7010
+Epoch 0:   8%|▊         | 8/100 [07:01<1:20:51,  0.02it/s, train/scaled_loss=1.25e-6, train/loss=6.26e-5, train/sorrogate_objective=-0.000222, train/kl_div=1.33e-6, train/entropy=16.00, train/log_ratio=0.000159, train/ratio=1.000, train/reward=1.880, train/advantages=-1.34e-8]Epoch 0:   8%|▊         | 8/100 [07:01<1:20:51,  0.02it/s, train/scaled_loss=1.08e-6, train/loss=5.42e-5, train/sorrogate_objective=-0.000214, train/kl_div=1.29e-6, train/entropy=16.10, train/log_ratio=-1.47e-5, train/ratio=1.000, train/reward=1.640, train/advantages=-7.08e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb4 As5 Pd9: Unable to get decomposition for PDEntry : Yb4 As5 Pd9 with energy = -40.9902
+Error calculating energy above hull for Yb4 In2 Pd4: Unable to get decomposition for PDEntry : Yb4 In2 Pd4 with energy = -34.9138
+Epoch 0:   9%|▉         | 9/100 [07:54<1:19:53,  0.02it/s, train/scaled_loss=1.08e-6, train/loss=5.42e-5, train/sorrogate_objective=-0.000214, train/kl_div=1.29e-6, train/entropy=16.10, train/log_ratio=-1.47e-5, train/ratio=1.000, train/reward=1.640, train/advantages=-7.08e-8]Epoch 0:   9%|▉         | 9/100 [07:54<1:19:53,  0.02it/s, train/scaled_loss=1.04e-6, train/loss=5.21e-5, train/sorrogate_objective=-0.000211, train/kl_div=1.72e-6, train/entropy=16.10, train/log_ratio=-0.000153, train/ratio=1.000, train/reward=1.750, train/advantages=8.79e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 In4: Unable to get decomposition for PDEntry : Yb2 In4 with energy = -16.2700
+Error calculating energy above hull for Yb1 Cu4 Se5: Unable to get decomposition for PDEntry : Yb1 Cu4 Se5 with energy = -35.5393
+Error calculating energy above hull for Yb1 B6: Unable to get decomposition for PDEntry : Yb1 B6 with energy = -36.8764
+Error calculating energy above hull for Yb1 Y2 Se4: Unable to get decomposition for PDEntry : Yb1 Y2 Se4 with energy = -41.8989
+Error calculating energy above hull for Yb4 B16: Unable to get decomposition for PDEntry : Yb4 B16 with energy = -104.1216
+Epoch 0:  10%|█         | 10/100 [08:46<1:19:02,  0.02it/s, train/scaled_loss=1.04e-6, train/loss=5.21e-5, train/sorrogate_objective=-0.000211, train/kl_div=1.72e-6, train/entropy=16.10, train/log_ratio=-0.000153, train/ratio=1.000, train/reward=1.750, train/advantages=8.79e-8]Epoch 0:  10%|█         | 10/100 [08:46<1:19:02,  0.02it/s, train/scaled_loss=-4.28e-7, train/loss=-2.14e-5, train/sorrogate_objective=-0.000139, train/kl_div=8.34e-7, train/entropy=16.10, train/log_ratio=2.77e-5, train/ratio=1.000, train/reward=1.720, train/advantages=1.19e-8]
+Validation: |          | 0/? [00:00<?, ?it/s][A
+Validation:   0%|          | 0/1 [00:00<?, ?it/s][A
+Validation DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s][AUserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Cd1 Hg2: Unable to get decomposition for PDEntry : Yb1 Cd1 Hg2 with energy = -4.7845
+Error calculating energy above hull for Li1 Yb2 Ir1: Unable to get decomposition for PDEntry : Li1 Yb2 Ir1 with energy = -15.3084
+Error calculating energy above hull for Yb2 Ho4 S8: Unable to get decomposition for PDEntry : Yb2 Ho4 S8 with energy = -57.4163
+Error calculating energy above hull for Yb2 Sm4 S8: Unable to get decomposition for PDEntry : Yb2 Sm4 S8 with energy = -67.6911
+Error calculating energy above hull for Cs4 Yb4 I12: Unable to get decomposition for PDEntry : Cs4 Yb4 I12 with energy = -46.6297
+Error calculating energy above hull for Yb3 Cd3 Pd3: Unable to get decomposition for PDEntry : Yb3 Cd3 Pd3 with energy = -23.0601
+Error calculating energy above hull for Yb3 Ag3 Sn3: Unable to get decomposition for PDEntry : Yb3 Ag3 Sn3 with energy = -27.6631
+
+Validation DataLoader 0: 100%|██████████| 1/1 [00:36<00:00,  0.03it/s][A
+                                                                      [AEpoch 0:  10%|█         | 10/100 [09:27<1:25:09,  0.02it/s, train/scaled_loss=-4.28e-7, train/loss=-2.14e-5, train/sorrogate_objective=-0.000139, train/kl_div=8.34e-7, train/entropy=16.10, train/log_ratio=2.77e-5, train/ratio=1.000, train/reward=1.720, train/advantages=1.19e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Na6 Yb2 Br12: Unable to get decomposition for PDEntry : Na6 Yb2 Br12 with energy = -58.4330
+Error calculating energy above hull for Yb4 Fe4 O12: Unable to get decomposition for PDEntry : Yb4 Fe4 O12 with energy = -124.9731
+Error calculating energy above hull for Yb4 Ni4 O12: Unable to get decomposition for PDEntry : Yb4 Ni4 O12 with energy = -109.4455
+Epoch 0:  11%|█         | 11/100 [10:21<1:23:48,  0.02it/s, train/scaled_loss=-4.28e-7, train/loss=-2.14e-5, train/sorrogate_objective=-0.000139, train/kl_div=8.34e-7, train/entropy=16.10, train/log_ratio=2.77e-5, train/ratio=1.000, train/reward=1.720, train/advantages=1.19e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  11%|█         | 11/100 [10:21<1:23:48,  0.02it/s, train/scaled_loss=4.01e-7, train/loss=2.01e-5, train/sorrogate_objective=-0.00018, train/kl_div=9.35e-7, train/entropy=16.00, train/log_ratio=-5.76e-5, train/ratio=1.000, train/reward=1.790, train/advantages=-6.03e-8, val/reward=1.790, val/advantages=-1.28e-7] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Dy1 Tl2: Unable to get decomposition for PDEntry : Yb1 Dy1 Tl2 with energy = -12.4323
+Error calculating energy above hull for Yb1 Zn1 Cu1 Rh1: Unable to get decomposition for PDEntry : Yb1 Zn1 Cu1 Rh1 with energy = -15.7255
+Error calculating energy above hull for Yb1 Nd1 S2: Unable to get decomposition for PDEntry : Yb1 Nd1 S2 with energy = -22.9567
+Error calculating energy above hull for Yb2 Tl1 Ga1: Unable to get decomposition for PDEntry : Yb2 Tl1 Ga1 with energy = -10.3312
+Error calculating energy above hull for Yb1 In1 Pd2: Unable to get decomposition for PDEntry : Yb1 In1 Pd2 with energy = -17.6980
+Error calculating energy above hull for Yb1 In1 Pt2: Unable to get decomposition for PDEntry : Yb1 In1 Pt2 with energy = -19.5541
+Error calculating energy above hull for Yb2 Zn1 Ga1: Unable to get decomposition for PDEntry : Yb2 Zn1 Ga1 with energy = -9.0568
+Error calculating energy above hull for Yb2 Ga4 Pd2: Unable to get decomposition for PDEntry : Yb2 Ga4 Pd2 with energy = -31.4682
+Error calculating energy above hull for Yb1 O1: Unable to get decomposition for PDEntry : Yb1 O1 with energy = -12.8902
+Error calculating energy above hull for Yb1 O1: Unable to get decomposition for PDEntry : Yb1 O1 with energy = -11.6424
+Error calculating energy above hull for Yb1 Eu1: Unable to get decomposition for PDEntry : Yb1 Eu1 with energy = -11.7587
+Error calculating energy above hull for Yb1 Pr1 Mg2: Unable to get decomposition for PDEntry : Yb1 Pr1 Mg2 with energy = -9.8615
+Epoch 0:  12%|█▏        | 12/100 [11:07<1:21:36,  0.02it/s, train/scaled_loss=4.01e-7, train/loss=2.01e-5, train/sorrogate_objective=-0.00018, train/kl_div=9.35e-7, train/entropy=16.00, train/log_ratio=-5.76e-5, train/ratio=1.000, train/reward=1.790, train/advantages=-6.03e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  12%|█▏        | 12/100 [11:07<1:21:36,  0.02it/s, train/scaled_loss=1.16e-5, train/loss=0.000578, train/sorrogate_objective=-0.000733, train/kl_div=6.12e-6, train/entropy=16.10, train/log_ratio=-2.98e-6, train/ratio=1.000, train/reward=1.660, train/advantages=4.99e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Al1 Ni4: Unable to get decomposition for PDEntry : Yb1 Al1 Ni4 with energy = -30.7811
+Error calculating energy above hull for Yb2 Zn1 Au3: Unable to get decomposition for PDEntry : Yb2 Zn1 Au3 with energy = -16.6945
+Error calculating energy above hull for Yb4 In4 Rh4: Unable to get decomposition for PDEntry : Yb4 In4 Rh4 with energy = -47.6250
+Error calculating energy above hull for Yb1 Ga1 Rh2: Unable to get decomposition for PDEntry : Yb1 Ga1 Rh2 with energy = -22.2194
+Error calculating energy above hull for Yb2 Cu1 Ir1: Unable to get decomposition for PDEntry : Yb2 Cu1 Ir1 with energy = -17.7661
+Error calculating energy above hull for Ce1 Yb1 In2: Unable to get decomposition for PDEntry : Ce1 Yb1 In2 with energy = -14.5674
+Error calculating energy above hull for Yb1 Lu1 Pt2: Unable to get decomposition for PDEntry : Yb1 Lu1 Pt2 with energy = -22.9853
+Epoch 0:  13%|█▎        | 13/100 [11:53<1:19:36,  0.02it/s, train/scaled_loss=1.16e-5, train/loss=0.000578, train/sorrogate_objective=-0.000733, train/kl_div=6.12e-6, train/entropy=16.10, train/log_ratio=-2.98e-6, train/ratio=1.000, train/reward=1.660, train/advantages=4.99e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  13%|█▎        | 13/100 [11:53<1:19:36,  0.02it/s, train/scaled_loss=4.1e-6, train/loss=0.000205, train/sorrogate_objective=-0.000362, train/kl_div=3.43e-6, train/entropy=16.00, train/log_ratio=-0.000191, train/ratio=1.000, train/reward=1.540, train/advantages=4.17e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Zn1 Cu1 As2: Unable to get decomposition for PDEntry : Yb1 Zn1 Cu1 As2 with energy = -18.9853
+Error calculating energy above hull for Yb1 Ga2 Si2: Unable to get decomposition for PDEntry : Yb1 Ga2 Si2 with energy = -19.4238
+Error calculating energy above hull for Yb1 Cu2 Si2: Unable to get decomposition for PDEntry : Yb1 Cu2 Si2 with energy = -22.8957
+Error calculating energy above hull for Yb1 Mg1 Rh2: Unable to get decomposition for PDEntry : Yb1 Mg1 Rh2 with energy = -20.0177
+Epoch 0:  14%|█▍        | 14/100 [12:44<1:18:14,  0.02it/s, train/scaled_loss=4.1e-6, train/loss=0.000205, train/sorrogate_objective=-0.000362, train/kl_div=3.43e-6, train/entropy=16.00, train/log_ratio=-0.000191, train/ratio=1.000, train/reward=1.540, train/advantages=4.17e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  14%|█▍        | 14/100 [12:44<1:18:14,  0.02it/s, train/scaled_loss=3.71e-6, train/loss=0.000185, train/sorrogate_objective=-0.000339, train/kl_div=5.93e-6, train/entropy=16.00, train/log_ratio=-0.000193, train/ratio=1.000, train/reward=1.610, train/advantages=5.81e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Ga2: Unable to get decomposition for PDEntry : Yb2 Ga2 with energy = -11.1676
+Error calculating energy above hull for Yb2 Cu1 Rh1: Unable to get decomposition for PDEntry : Yb2 Cu1 Rh1 with energy = -16.3933
+Error calculating energy above hull for Yb4 Os8: Unable to get decomposition for PDEntry : Yb4 Os8 with energy = -96.8727
+Epoch 0:  15%|█▌        | 15/100 [13:37<1:17:10,  0.02it/s, train/scaled_loss=3.71e-6, train/loss=0.000185, train/sorrogate_objective=-0.000339, train/kl_div=5.93e-6, train/entropy=16.00, train/log_ratio=-0.000193, train/ratio=1.000, train/reward=1.610, train/advantages=5.81e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  15%|█▌        | 15/100 [13:37<1:17:10,  0.02it/s, train/scaled_loss=-1.01e-6, train/loss=-5.03e-5, train/sorrogate_objective=-0.000109, train/kl_div=9.22e-7, train/entropy=16.00, train/log_ratio=-5.16e-5, train/ratio=1.000, train/reward=1.740, train/advantages=-9.16e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Gd1 Zn2: Unable to get decomposition for PDEntry : Yb1 Gd1 Zn2 with energy = -19.3791
+Error calculating energy above hull for Yb1 Cd1 Hg2: Unable to get decomposition for PDEntry : Yb1 Cd1 Hg2 with energy = -4.7838
+Error calculating energy above hull for Yb4 V4 O12: Unable to get decomposition for PDEntry : Yb4 V4 O12 with energy = -147.2273
+Epoch 0:  16%|█▌        | 16/100 [14:28<1:16:01,  0.02it/s, train/scaled_loss=-1.01e-6, train/loss=-5.03e-5, train/sorrogate_objective=-0.000109, train/kl_div=9.22e-7, train/entropy=16.00, train/log_ratio=-5.16e-5, train/ratio=1.000, train/reward=1.740, train/advantages=-9.16e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  16%|█▌        | 16/100 [14:28<1:16:01,  0.02it/s, train/scaled_loss=-2.71e-6, train/loss=-0.000135, train/sorrogate_objective=-2.44e-5, train/kl_div=5.94e-7, train/entropy=16.00, train/log_ratio=-1.53e-6, train/ratio=1.000, train/reward=1.730, train/advantages=-1.79e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Al2 Zn2: Unable to get decomposition for PDEntry : Yb1 Al2 Zn2 with energy = -9.4037
+Error calculating energy above hull for Yb1 Al2 Bi2: Unable to get decomposition for PDEntry : Yb1 Al2 Bi2 with energy = -17.2339
+Error calculating energy above hull for Yb1 Si2 Os2: Unable to get decomposition for PDEntry : Yb1 Si2 Os2 with energy = -37.7865
+Error calculating energy above hull for Yb1 Au4: Unable to get decomposition for PDEntry : Yb1 Au4 with energy = -17.2498
+Error calculating energy above hull for Yb1 B1 Pd3: Unable to get decomposition for PDEntry : Yb1 B1 Pd3 with energy = -27.0952
+Error calculating energy above hull for Yb1 In1 Au4: Unable to get decomposition for PDEntry : Yb1 In1 Au4 with energy = -20.1744
+Error calculating energy above hull for Yb1 In1 Ni4: Unable to get decomposition for PDEntry : Yb1 In1 Ni4 with energy = -29.4982
+Error calculating energy above hull for Yb2 Bi2 Pb2: Unable to get decomposition for PDEntry : Yb2 Bi2 Pb2 with energy = -19.1468
+Epoch 0:  17%|█▋        | 17/100 [15:20<1:14:55,  0.02it/s, train/scaled_loss=-2.71e-6, train/loss=-0.000135, train/sorrogate_objective=-2.44e-5, train/kl_div=5.94e-7, train/entropy=16.00, train/log_ratio=-1.53e-6, train/ratio=1.000, train/reward=1.730, train/advantages=-1.79e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  17%|█▋        | 17/100 [15:20<1:14:55,  0.02it/s, train/scaled_loss=1.41e-6, train/loss=7.05e-5, train/sorrogate_objective=-0.000229, train/kl_div=1.85e-6, train/entropy=16.10, train/log_ratio=-0.000176, train/ratio=1.000, train/reward=1.530, train/advantages=-2.53e-8, val/reward=1.790, val/advantages=-1.28e-7] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 In8 Ir1: Unable to get decomposition for PDEntry : Yb2 In8 Ir1 with energy = -34.8274
+Epoch 0:  18%|█▊        | 18/100 [16:13<1:13:57,  0.02it/s, train/scaled_loss=1.41e-6, train/loss=7.05e-5, train/sorrogate_objective=-0.000229, train/kl_div=1.85e-6, train/entropy=16.10, train/log_ratio=-0.000176, train/ratio=1.000, train/reward=1.530, train/advantages=-2.53e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  18%|█▊        | 18/100 [16:13<1:13:57,  0.02it/s, train/scaled_loss=-1.17e-6, train/loss=-5.86e-5, train/sorrogate_objective=-0.000101, train/kl_div=7.07e-7, train/entropy=16.00, train/log_ratio=1.78e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-1.19e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Hg1 Ag2: Unable to get decomposition for PDEntry : Yb1 Hg1 Ag2 with energy = -8.7659
+Error calculating energy above hull for Yb1 Ac2 In1: Unable to get decomposition for PDEntry : Yb1 Ac2 In1 with energy = -13.3632
+Error calculating energy above hull for Yb1 Ce1 Cd2: Unable to get decomposition for PDEntry : Yb1 Ce1 Cd2 with energy = -10.3584
+Error calculating energy above hull for Yb1 Dy3: Unable to get decomposition for PDEntry : Yb1 Dy3 with energy = -14.9496
+Error calculating energy above hull for Yb3 Eu1: Unable to get decomposition for PDEntry : Yb3 Eu1 with energy = -14.8309
+Error calculating energy above hull for Yb1 Cr1 Se2: Unable to get decomposition for PDEntry : Yb1 Cr1 Se2 with energy = -22.4947
+Error calculating energy above hull for Yb1 Si1 Pt1: Unable to get decomposition for PDEntry : Yb1 Si1 Pt1 with energy = -15.8677
+Error calculating energy above hull for Yb1 Hg2: Unable to get decomposition for PDEntry : Yb1 Hg2 with energy = -3.5902
+Error calculating energy above hull for Yb1 Al2 Ge2: Unable to get decomposition for PDEntry : Yb1 Al2 Ge2 with energy = -20.3375
+Epoch 0:  19%|█▉        | 19/100 [17:05<1:12:53,  0.02it/s, train/scaled_loss=-1.17e-6, train/loss=-5.86e-5, train/sorrogate_objective=-0.000101, train/kl_div=7.07e-7, train/entropy=16.00, train/log_ratio=1.78e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-1.19e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  19%|█▉        | 19/100 [17:05<1:12:53,  0.02it/s, train/scaled_loss=8.06e-7, train/loss=4.03e-5, train/sorrogate_objective=-0.000198, train/kl_div=1.98e-6, train/entropy=16.00, train/log_ratio=-0.000214, train/ratio=1.000, train/reward=1.680, train/advantages=-4.77e-8, val/reward=1.790, val/advantages=-1.28e-7]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Se4: Unable to get decomposition for PDEntry : Yb2 Se4 with energy = -24.2268
+Error calculating energy above hull for Ac6 Yb2: Unable to get decomposition for PDEntry : Ac6 Yb2 with energy = -27.4329
+Epoch 0:  20%|██        | 20/100 [17:59<1:11:57,  0.02it/s, train/scaled_loss=8.06e-7, train/loss=4.03e-5, train/sorrogate_objective=-0.000198, train/kl_div=1.98e-6, train/entropy=16.00, train/log_ratio=-0.000214, train/ratio=1.000, train/reward=1.680, train/advantages=-4.77e-8, val/reward=1.790, val/advantages=-1.28e-7]Epoch 0:  20%|██        | 20/100 [17:59<1:11:57,  0.02it/s, train/scaled_loss=-3.17e-6, train/loss=-0.000159, train/sorrogate_objective=-9.9e-7, train/kl_div=4.57e-7, train/entropy=16.00, train/log_ratio=-4.51e-5, train/ratio=1.000, train/reward=1.700, train/advantages=-6.18e-8, val/reward=1.790, val/advantages=-1.28e-7]
+Validation: |          | 0/? [00:00<?, ?it/s][A
+Validation:   0%|          | 0/1 [00:00<?, ?it/s][A
+Validation DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s][AUserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Ag1 Ga1: Unable to get decomposition for PDEntry : Yb2 Ag1 Ga1 with energy = 3.2561
+Error calculating energy above hull for Yb2 Cd1 Pt1: Unable to get decomposition for PDEntry : Yb2 Cd1 Pt1 with energy = -12.8603
+Error calculating energy above hull for Cs4 Yb4 Cl12: Unable to get decomposition for PDEntry : Cs4 Yb4 Cl12 with energy = -69.1862
+Error calculating energy above hull for Yb4 Cr4 O12: Unable to get decomposition for PDEntry : Yb4 Cr4 O12 with energy = -134.7226
+
+Validation DataLoader 0: 100%|██████████| 1/1 [00:36<00:00,  0.03it/s][A
+                                                                      [AEpoch 0:  20%|██        | 20/100 [18:40<1:14:42,  0.02it/s, train/scaled_loss=-3.17e-6, train/loss=-0.000159, train/sorrogate_objective=-9.9e-7, train/kl_div=4.57e-7, train/entropy=16.00, train/log_ratio=-4.51e-5, train/ratio=1.000, train/reward=1.700, train/advantages=-6.18e-8, val/reward=1.790, val/advantages=7.9e-8]  UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 C2: Unable to get decomposition for PDEntry : Yb1 C2 with energy = -19.6598
+Error calculating energy above hull for Yb1 Rh2: Unable to get decomposition for PDEntry : Yb1 Rh2 with energy = -15.3459
+Error calculating energy above hull for Yb2 Cl4: Unable to get decomposition for PDEntry : Yb2 Cl4 with energy = -25.1016
+Epoch 0:  21%|██        | 21/100 [19:29<1:13:19,  0.02it/s, train/scaled_loss=-3.17e-6, train/loss=-0.000159, train/sorrogate_objective=-9.9e-7, train/kl_div=4.57e-7, train/entropy=16.00, train/log_ratio=-4.51e-5, train/ratio=1.000, train/reward=1.700, train/advantages=-6.18e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  21%|██        | 21/100 [19:29<1:13:19,  0.02it/s, train/scaled_loss=-1.79e-6, train/loss=-8.93e-5, train/sorrogate_objective=-7.03e-5, train/kl_div=9.67e-7, train/entropy=16.10, train/log_ratio=-6.66e-5, train/ratio=1.000, train/reward=1.830, train/advantages=6.11e-8, val/reward=1.790, val/advantages=7.9e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb4 Ag10 Bi2: Unable to get decomposition for PDEntry : Yb4 Ag10 Bi2 with energy = -39.4546
+Error calculating energy above hull for Yb1 Sc1 B2 O6: Unable to get decomposition for PDEntry : Yb1 Sc1 B2 O6 with energy = -67.1544
+Error calculating energy above hull for K4 Yb4 Cl12: Unable to get decomposition for PDEntry : K4 Yb4 Cl12 with energy = -69.3557
+Error calculating energy above hull for Na6 Yb2 Br12: Unable to get decomposition for PDEntry : Na6 Yb2 Br12 with energy = -53.8942
+Epoch 0:  22%|██▏       | 22/100 [20:23<1:12:16,  0.02it/s, train/scaled_loss=-1.79e-6, train/loss=-8.93e-5, train/sorrogate_objective=-7.03e-5, train/kl_div=9.67e-7, train/entropy=16.10, train/log_ratio=-6.66e-5, train/ratio=1.000, train/reward=1.830, train/advantages=6.11e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  22%|██▏       | 22/100 [20:23<1:12:16,  0.02it/s, train/scaled_loss=-1.6e-6, train/loss=-7.98e-5, train/sorrogate_objective=-8e-5, train/kl_div=7.34e-7, train/entropy=16.00, train/log_ratio=-2.16e-5, train/ratio=1.000, train/reward=1.720, train/advantages=2.98e-8, val/reward=1.790, val/advantages=7.9e-8]    UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb3 Cu9: Unable to get decomposition for PDEntry : Yb3 Cu9 with energy = -38.1226
+Error calculating energy above hull for Yb1 Sb12 Rh4: Unable to get decomposition for PDEntry : Yb1 Sb12 Rh4 with energy = -68.9945
+Error calculating energy above hull for Yb1 Sm1 Hg2: Unable to get decomposition for PDEntry : Yb1 Sm1 Hg2 with energy = -9.1428
+Error calculating energy above hull for Sr1 Yb3: Unable to get decomposition for PDEntry : Sr1 Yb3 with energy = -6.1704
+Epoch 0:  23%|██▎       | 23/100 [21:15<1:11:08,  0.02it/s, train/scaled_loss=-1.6e-6, train/loss=-7.98e-5, train/sorrogate_objective=-8e-5, train/kl_div=7.34e-7, train/entropy=16.00, train/log_ratio=-2.16e-5, train/ratio=1.000, train/reward=1.720, train/advantages=2.98e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  23%|██▎       | 23/100 [21:15<1:11:08,  0.02it/s, train/scaled_loss=-1.42e-6, train/loss=-7.08e-5, train/sorrogate_objective=-8.86e-5, train/kl_div=8.78e-7, train/entropy=16.00, train/log_ratio=-3.76e-5, train/ratio=1.000, train/reward=1.760, train/advantages=9.16e-8, val/reward=1.790, val/advantages=7.9e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb4: Unable to get decomposition for PDEntry : Yb4 with energy = -6.0859
+Error calculating energy above hull for Li1 Yb2 In1: Unable to get decomposition for PDEntry : Li1 Yb2 In1 with energy = -8.8055
+Epoch 0:  24%|██▍       | 24/100 [22:08<1:10:07,  0.02it/s, train/scaled_loss=-1.42e-6, train/loss=-7.08e-5, train/sorrogate_objective=-8.86e-5, train/kl_div=8.78e-7, train/entropy=16.00, train/log_ratio=-3.76e-5, train/ratio=1.000, train/reward=1.760, train/advantages=9.16e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  24%|██▍       | 24/100 [22:08<1:10:07,  0.02it/s, train/scaled_loss=-3.02e-6, train/loss=-0.000151, train/sorrogate_objective=-8.18e-6, train/kl_div=6.25e-7, train/entropy=16.00, train/log_ratio=-4.26e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-8.79e-8, val/reward=1.790, val/advantages=7.9e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Sb1 Ni1: Unable to get decomposition for PDEntry : Yb1 Sb1 Ni1 with energy = -13.3892
+Error calculating energy above hull for Yb1 Ga2: Unable to get decomposition for PDEntry : Yb1 Ga2 with energy = -9.2086
+Error calculating energy above hull for K2 Yb1 Sb1 Cl6: Unable to get decomposition for PDEntry : K2 Yb1 Sb1 Cl6 with energy = -35.4675
+Error calculating energy above hull for Rb3 Yb1 V2 O8: Unable to get decomposition for PDEntry : Rb3 Yb1 V2 O8 with energy = -80.7546
+Error calculating energy above hull for Ac6 Yb2: Unable to get decomposition for PDEntry : Ac6 Yb2 with energy = -27.4446
+Epoch 0:  25%|██▌       | 25/100 [22:59<1:08:58,  0.02it/s, train/scaled_loss=-3.02e-6, train/loss=-0.000151, train/sorrogate_objective=-8.18e-6, train/kl_div=6.25e-7, train/entropy=16.00, train/log_ratio=-4.26e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-8.79e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  25%|██▌       | 25/100 [22:59<1:08:58,  0.02it/s, train/scaled_loss=1.84e-6, train/loss=9.21e-5, train/sorrogate_objective=-0.000251, train/kl_div=1.1e-6, train/entropy=16.00, train/log_ratio=-6.7e-5, train/ratio=1.000, train/reward=1.720, train/advantages=6.11e-8, val/reward=1.790, val/advantages=7.9e-8]     UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Rb2 Yb2 Sb2 Te6: Unable to get decomposition for PDEntry : Rb2 Yb2 Sb2 Te6 with energy = -40.6964
+Error calculating energy above hull for Yb1 Dy1 Rh2: Unable to get decomposition for PDEntry : Yb1 Dy1 Rh2 with energy = -23.9308
+Error calculating energy above hull for Y1 Yb1 Au2: Unable to get decomposition for PDEntry : Y1 Yb1 Au2 with energy = -18.1709
+Error calculating energy above hull for Yb2 Cu1 Tc1: Unable to get decomposition for PDEntry : Yb2 Cu1 Tc1 with energy = -16.6085
+Error calculating energy above hull for Yb1 Co2 Si2: Unable to get decomposition for PDEntry : Yb1 Co2 Si2 with energy = -29.9651
+Error calculating energy above hull for Yb1 Cu2 P2: Unable to get decomposition for PDEntry : Yb1 Cu2 P2 with energy = -23.2298
+Error calculating energy above hull for Yb1 Zn1 Cu1 P2: Unable to get decomposition for PDEntry : Yb1 Zn1 Cu1 P2 with energy = -20.7558
+Epoch 0:  26%|██▌       | 26/100 [23:46<1:07:39,  0.02it/s, train/scaled_loss=1.84e-6, train/loss=9.21e-5, train/sorrogate_objective=-0.000251, train/kl_div=1.1e-6, train/entropy=16.00, train/log_ratio=-6.7e-5, train/ratio=1.000, train/reward=1.720, train/advantages=6.11e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  26%|██▌       | 26/100 [23:46<1:07:39,  0.02it/s, train/scaled_loss=-1.43e-6, train/loss=-7.13e-5, train/sorrogate_objective=-8.8e-5, train/kl_div=1.74e-6, train/entropy=16.10, train/log_ratio=-5.77e-5, train/ratio=1.000, train/reward=1.620, train/advantages=2.76e-8, val/reward=1.790, val/advantages=7.9e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Gd5 S7: Unable to get decomposition for PDEntry : Yb2 Gd5 S7 with energy = -113.9136
+Error calculating energy above hull for Yb3 Cu4 Si4: Unable to get decomposition for PDEntry : Yb3 Cu4 Si4 with energy = -35.8675
+Error calculating energy above hull for Yb1 Li4 Y2 Sb4: Unable to get decomposition for PDEntry : Yb1 Li4 Y2 Sb4 with energy = -34.8238
+Error calculating energy above hull for Yb4 Cu4: Unable to get decomposition for PDEntry : Yb4 Cu4 with energy = -22.2267
+Epoch 0:  27%|██▋       | 27/100 [24:38<1:06:36,  0.02it/s, train/scaled_loss=-1.43e-6, train/loss=-7.13e-5, train/sorrogate_objective=-8.8e-5, train/kl_div=1.74e-6, train/entropy=16.10, train/log_ratio=-5.77e-5, train/ratio=1.000, train/reward=1.620, train/advantages=2.76e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  27%|██▋       | 27/100 [24:38<1:06:36,  0.02it/s, train/scaled_loss=-2.41e-6, train/loss=-0.00012, train/sorrogate_objective=-3.87e-5, train/kl_div=1.08e-6, train/entropy=16.00, train/log_ratio=-0.000191, train/ratio=1.000, train/reward=1.720, train/advantages=-1.22e-7, val/reward=1.790, val/advantages=7.9e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Nd1 Yb1 Pd2: Unable to get decomposition for PDEntry : Nd1 Yb1 Pd2 with energy = -19.9652
+Error calculating energy above hull for Yb2 Au2: Unable to get decomposition for PDEntry : Yb2 Au2 with energy = -13.2850
+Error calculating energy above hull for Yb2 Hg1 Ge1: Unable to get decomposition for PDEntry : Yb2 Hg1 Ge1 with energy = -10.8015
+Epoch 0:  28%|██▊       | 28/100 [25:28<1:05:30,  0.02it/s, train/scaled_loss=-2.41e-6, train/loss=-0.00012, train/sorrogate_objective=-3.87e-5, train/kl_div=1.08e-6, train/entropy=16.00, train/log_ratio=-0.000191, train/ratio=1.000, train/reward=1.720, train/advantages=-1.22e-7, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  28%|██▊       | 28/100 [25:28<1:05:30,  0.02it/s, train/scaled_loss=4.53e-8, train/loss=2.27e-6, train/sorrogate_objective=-0.000162, train/kl_div=1.05e-6, train/entropy=16.10, train/log_ratio=-0.000142, train/ratio=1.000, train/reward=1.780, train/advantages=-5.07e-8, val/reward=1.790, val/advantages=7.9e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Li2 Yb2 Cl6: Unable to get decomposition for PDEntry : Li2 Yb2 Cl6 with energy = -38.1092
+Error calculating energy above hull for Yb4 Sm1 S5: Unable to get decomposition for PDEntry : Yb4 Sm1 S5 with energy = -46.9135
+Error calculating energy above hull for Yb2 Cu2 Sb2 O2: Unable to get decomposition for PDEntry : Yb2 Cu2 Sb2 O2 with energy = -38.7557
+Error calculating energy above hull for La6 Yb2: Unable to get decomposition for PDEntry : La6 Yb2 with energy = -31.9855
+Error calculating energy above hull for Yb4 Ag8: Unable to get decomposition for PDEntry : Yb4 Ag8 with energy = -27.0892
+Error calculating energy above hull for Yb4 Cd4 Pt4: Unable to get decomposition for PDEntry : Yb4 Cd4 Pt4 with energy = -43.7554
+Error calculating energy above hull for Yb4 Mg4 Si4: Unable to get decomposition for PDEntry : Yb4 Mg4 Si4 with energy = -39.1687
+Error calculating energy above hull for Ba1 Yb1 Fe4 O7: Unable to get decomposition for PDEntry : Ba1 Yb1 Fe4 O7 with energy = -72.0932
+Error calculating energy above hull for Yb1 Mn6 Ge6: Unable to get decomposition for PDEntry : Yb1 Mn6 Ge6 with energy = -87.5992
+Epoch 0:  29%|██▉       | 29/100 [26:20<1:04:30,  0.02it/s, train/scaled_loss=4.53e-8, train/loss=2.27e-6, train/sorrogate_objective=-0.000162, train/kl_div=1.05e-6, train/entropy=16.10, train/log_ratio=-0.000142, train/ratio=1.000, train/reward=1.780, train/advantages=-5.07e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  29%|██▉       | 29/100 [26:20<1:04:30,  0.02it/s, train/scaled_loss=-1.91e-6, train/loss=-9.56e-5, train/sorrogate_objective=-6.41e-5, train/kl_div=6.75e-7, train/entropy=16.00, train/log_ratio=-9.78e-6, train/ratio=1.000, train/reward=1.910, train/advantages=6.52e-8, val/reward=1.790, val/advantages=7.9e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Fe1 Si1 Ag2: Unable to get decomposition for PDEntry : Yb1 Fe1 Si1 Ag2 with energy = -20.6338
+Error calculating energy above hull for Yb2 Au3: Unable to get decomposition for PDEntry : Yb2 Au3 with energy = -16.3336
+Error calculating energy above hull for Yb1 Co2 Ge2: Unable to get decomposition for PDEntry : Yb1 Co2 Ge2 with energy = -27.6416
+Error calculating energy above hull for Yb1 B6: Unable to get decomposition for PDEntry : Yb1 B6 with energy = -44.5886
+Error calculating energy above hull for Yb1 In1 Ni4: Unable to get decomposition for PDEntry : Yb1 In1 Ni4 with energy = -26.5516
+Error calculating energy above hull for Yb4 Bi2 O1: Unable to get decomposition for PDEntry : Yb4 Bi2 O1 with energy = -6.3296
+Epoch 0:  30%|███       | 30/100 [27:13<1:03:32,  0.02it/s, train/scaled_loss=-1.91e-6, train/loss=-9.56e-5, train/sorrogate_objective=-6.41e-5, train/kl_div=6.75e-7, train/entropy=16.00, train/log_ratio=-9.78e-6, train/ratio=1.000, train/reward=1.910, train/advantages=6.52e-8, val/reward=1.790, val/advantages=7.9e-8]Epoch 0:  30%|███       | 30/100 [27:13<1:03:32,  0.02it/s, train/scaled_loss=-6.34e-7, train/loss=-3.17e-5, train/sorrogate_objective=-0.000128, train/kl_div=1.02e-6, train/entropy=16.10, train/log_ratio=-5.87e-5, train/ratio=1.000, train/reward=1.690, train/advantages=-2.16e-8, val/reward=1.790, val/advantages=7.9e-8]
+Validation: |          | 0/? [00:00<?, ?it/s][A
+Validation:   0%|          | 0/1 [00:00<?, ?it/s][A
+Validation DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s][AUserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Ce1 Mg2: Unable to get decomposition for PDEntry : Yb1 Ce1 Mg2 with energy = -10.5460
+Error calculating energy above hull for Yb1 Pm1 Ag2: Unable to get decomposition for PDEntry : Yb1 Pm1 Ag2 with energy = -13.3554
+Error calculating energy above hull for Yb2 Cu6 Se6: Unable to get decomposition for PDEntry : Yb2 Cu6 Se6 with energy = -47.1693
+Error calculating energy above hull for Yb2 Pd4 O8: Unable to get decomposition for PDEntry : Yb2 Pd4 O8 with energy = -29.1865
+Error calculating energy above hull for Yb14 Pt6: Unable to get decomposition for PDEntry : Yb14 Pt6 with energy = -52.8336
+
+Validation DataLoader 0: 100%|██████████| 1/1 [00:37<00:00,  0.03it/s][A
+                                                                      [AEpoch 0:  30%|███       | 30/100 [27:57<1:05:13,  0.02it/s, train/scaled_loss=-6.34e-7, train/loss=-3.17e-5, train/sorrogate_objective=-0.000128, train/kl_div=1.02e-6, train/entropy=16.10, train/log_ratio=-5.87e-5, train/ratio=1.000, train/reward=1.690, train/advantages=-2.16e-8, val/reward=1.760, val/advantages=3.43e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for K4 Yb4 Br12: Unable to get decomposition for PDEntry : K4 Yb4 Br12 with energy = -56.5193
+Error calculating energy above hull for Cs4 Yb4 I12: Unable to get decomposition for PDEntry : Cs4 Yb4 I12 with energy = -44.6532
+Error calculating energy above hull for Yb4 Au10: Unable to get decomposition for PDEntry : Yb4 Au10 with energy = -41.8244
+Error calculating energy above hull for Yb6 Pd8: Unable to get decomposition for PDEntry : Yb6 Pd8 with energy = -52.0052
+Epoch 0:  31%|███       | 31/100 [28:44<1:03:58,  0.02it/s, train/scaled_loss=-6.34e-7, train/loss=-3.17e-5, train/sorrogate_objective=-0.000128, train/kl_div=1.02e-6, train/entropy=16.10, train/log_ratio=-5.87e-5, train/ratio=1.000, train/reward=1.690, train/advantages=-2.16e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  31%|███       | 31/100 [28:44<1:03:58,  0.02it/s, train/scaled_loss=-1.42e-6, train/loss=-7.11e-5, train/sorrogate_objective=-8.83e-5, train/kl_div=7.11e-7, train/entropy=16.00, train/log_ratio=-0.0001, train/ratio=1.000, train/reward=1.670, train/advantages=2.61e-8, val/reward=1.760, val/advantages=3.43e-8]   UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for K2 Rb1 Yb1 F6: Unable to get decomposition for PDEntry : K2 Rb1 Yb1 F6 with energy = -43.6794
+Error calculating energy above hull for Yb1 Ag2: Unable to get decomposition for PDEntry : Yb1 Ag2 with energy = -8.1967
+Error calculating energy above hull for Yb3: Unable to get decomposition for PDEntry : Yb3 with energy = -4.5353
+Error calculating energy above hull for Yb1 Hg2: Unable to get decomposition for PDEntry : Yb1 Hg2 with energy = -3.6022
+Error calculating energy above hull for Rb2 Yb6: Unable to get decomposition for PDEntry : Rb2 Yb6 with energy = -9.4569
+Error calculating energy above hull for Yb8 Au4: Unable to get decomposition for PDEntry : Yb8 Au4 with energy = -33.6605
+Error calculating energy above hull for Yb1 Zn2 Ga2: Unable to get decomposition for PDEntry : Yb1 Zn2 Ga2 with energy = -11.8650
+Error calculating energy above hull for Yb1 Cu2 Ge2: Unable to get decomposition for PDEntry : Yb1 Cu2 Ge2 with energy = -21.1214
+Error calculating energy above hull for Yb1 Fe2 Si2: Unable to get decomposition for PDEntry : Yb1 Fe2 Si2 with energy = -31.8761
+Epoch 0:  32%|███▏      | 32/100 [29:31<1:02:44,  0.02it/s, train/scaled_loss=-1.42e-6, train/loss=-7.11e-5, train/sorrogate_objective=-8.83e-5, train/kl_div=7.11e-7, train/entropy=16.00, train/log_ratio=-0.0001, train/ratio=1.000, train/reward=1.670, train/advantages=2.61e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  32%|███▏      | 32/100 [29:31<1:02:44,  0.02it/s, train/scaled_loss=-4.29e-7, train/loss=-2.15e-5, train/sorrogate_objective=-0.000137, train/kl_div=1.51e-6, train/entropy=16.00, train/log_ratio=-0.000124, train/ratio=1.000, train/reward=1.510, train/advantages=-1.09e-7, val/reward=1.760, val/advantages=3.43e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Ca1 Yb1 Hg2: Unable to get decomposition for PDEntry : Ca1 Yb1 Hg2 with energy = -6.4600
+Epoch 0:  33%|███▎      | 33/100 [30:20<1:01:35,  0.02it/s, train/scaled_loss=-4.29e-7, train/loss=-2.15e-5, train/sorrogate_objective=-0.000137, train/kl_div=1.51e-6, train/entropy=16.00, train/log_ratio=-0.000124, train/ratio=1.000, train/reward=1.510, train/advantages=-1.09e-7, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  33%|███▎      | 33/100 [30:20<1:01:35,  0.02it/s, train/scaled_loss=3.86e-7, train/loss=1.93e-5, train/sorrogate_objective=-0.000177, train/kl_div=2.45e-6, train/entropy=16.00, train/log_ratio=-4.06e-5, train/ratio=1.000, train/reward=1.630, train/advantages=9.69e-8, val/reward=1.760, val/advantages=3.43e-8]    UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Ca1 Yb1 Eu2: Unable to get decomposition for PDEntry : Ca1 Yb1 Eu2 with energy = -23.9673
+Error calculating energy above hull for Yb1 Pt3: Unable to get decomposition for PDEntry : Yb1 Pt3 with energy = -22.7280
+Error calculating energy above hull for Yb1 Bi1 Pd2: Unable to get decomposition for PDEntry : Yb1 Bi1 Pd2 with energy = -18.5249
+Error calculating energy above hull for Yb2 Hg1 Sb1: Unable to get decomposition for PDEntry : Yb2 Hg1 Sb1 with energy = -10.7035
+Error calculating energy above hull for Yb1 Ag1 Hg2: Unable to get decomposition for PDEntry : Yb1 Ag1 Hg2 with energy = -6.5571
+Error calculating energy above hull for Yb1 Ag2 Hg1: Unable to get decomposition for PDEntry : Yb1 Ag2 Hg1 with energy = -8.7654
+Error calculating energy above hull for Yb1 Sm1 Au2: Unable to get decomposition for PDEntry : Yb1 Sm1 Au2 with energy = -16.3752
+Error calculating energy above hull for Yb1 Mg1 Cd2: Unable to get decomposition for PDEntry : Yb1 Mg1 Cd2 with energy = -6.1361
+Epoch 0:  34%|███▍      | 34/100 [31:06<1:00:23,  0.02it/s, train/scaled_loss=3.86e-7, train/loss=1.93e-5, train/sorrogate_objective=-0.000177, train/kl_div=2.45e-6, train/entropy=16.00, train/log_ratio=-4.06e-5, train/ratio=1.000, train/reward=1.630, train/advantages=9.69e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  34%|███▍      | 34/100 [31:06<1:00:23,  0.02it/s, train/scaled_loss=1.52e-6, train/loss=7.58e-5, train/sorrogate_objective=-0.000235, train/kl_div=2.21e-6, train/entropy=16.10, train/log_ratio=6.79e-5, train/ratio=1.000, train/reward=1.650, train/advantages=4.47e-8, val/reward=1.760, val/advantages=3.43e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Cu1: Unable to get decomposition for PDEntry : Yb1 Cu1 with energy = -6.0567
+Error calculating energy above hull for Yb1 Pd1: Unable to get decomposition for PDEntry : Yb1 Pd1 with energy = -8.4403
+Error calculating energy above hull for Yb1 Ag1: Unable to get decomposition for PDEntry : Yb1 Ag1 with energy = -5.1909
+Error calculating energy above hull for Yb1 Tl1: Unable to get decomposition for PDEntry : Yb1 Tl1 with energy = -4.7810
+Error calculating energy above hull for Yb4 Tm4 F12: Unable to get decomposition for PDEntry : Yb4 Tm4 F12 with energy = -100.6432
+Error calculating energy above hull for Rb4 Yb4 I12: Unable to get decomposition for PDEntry : Rb4 Yb4 I12 with energy = -22.4087
+Error calculating energy above hull for Yb8 Ge4: Unable to get decomposition for PDEntry : Yb8 Ge4 with energy = -32.4552
+Error calculating energy above hull for Yb4 Os8: Unable to get decomposition for PDEntry : Yb4 Os8 with energy = -96.8104
+Epoch 0:  35%|███▌      | 35/100 [31:59<59:24,  0.02it/s, train/scaled_loss=1.52e-6, train/loss=7.58e-5, train/sorrogate_objective=-0.000235, train/kl_div=2.21e-6, train/entropy=16.10, train/log_ratio=6.79e-5, train/ratio=1.000, train/reward=1.650, train/advantages=4.47e-8, val/reward=1.760, val/advantages=3.43e-8]  Epoch 0:  35%|███▌      | 35/100 [31:59<59:24,  0.02it/s, train/scaled_loss=-1.74e-6, train/loss=-8.68e-5, train/sorrogate_objective=-7.09e-5, train/kl_div=2.64e-6, train/entropy=16.00, train/log_ratio=-2.12e-6, train/ratio=1.000, train/reward=1.690, train/advantages=-6.26e-8, val/reward=1.760, val/advantages=3.43e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Epoch 0:  36%|███▌      | 36/100 [32:51<58:24,  0.02it/s, train/scaled_loss=-1.74e-6, train/loss=-8.68e-5, train/sorrogate_objective=-7.09e-5, train/kl_div=2.64e-6, train/entropy=16.00, train/log_ratio=-2.12e-6, train/ratio=1.000, train/reward=1.690, train/advantages=-6.26e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  36%|███▌      | 36/100 [32:51<58:24,  0.02it/s, train/scaled_loss=-1.18e-6, train/loss=-5.91e-5, train/sorrogate_objective=-0.0001, train/kl_div=8.15e-7, train/entropy=16.00, train/log_ratio=-7.11e-5, train/ratio=1.000, train/reward=1.720, train/advantages=-1.71e-8, val/reward=1.760, val/advantages=3.43e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Cs4 Yb4 I12: Unable to get decomposition for PDEntry : Cs4 Yb4 I12 with energy = -45.6858
+Error calculating energy above hull for K6 Yb2 Cl12: Unable to get decomposition for PDEntry : K6 Yb2 Cl12 with energy = -56.3343
+Epoch 0:  37%|███▋      | 37/100 [33:41<57:22,  0.02it/s, train/scaled_loss=-1.18e-6, train/loss=-5.91e-5, train/sorrogate_objective=-0.0001, train/kl_div=8.15e-7, train/entropy=16.00, train/log_ratio=-7.11e-5, train/ratio=1.000, train/reward=1.720, train/advantages=-1.71e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  37%|███▋      | 37/100 [33:41<57:22,  0.02it/s, train/scaled_loss=-3.21e-6, train/loss=-0.00016, train/sorrogate_objective=3.29e-7, train/kl_div=5.83e-7, train/entropy=16.10, train/log_ratio=-9.26e-5, train/ratio=1.000, train/reward=1.740, train/advantages=-4.17e-8, val/reward=1.760, val/advantages=3.43e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Ac1 Mg2: Unable to get decomposition for PDEntry : Yb1 Ac1 Mg2 with energy = -9.1399
+Error calculating energy above hull for Yb1 Lu1 Hg2: Unable to get decomposition for PDEntry : Yb1 Lu1 Hg2 with energy = -8.8462
+Error calculating energy above hull for Yb2 Hg1 Au1: Unable to get decomposition for PDEntry : Yb2 Hg1 Au1 with energy = -9.7329
+Error calculating energy above hull for Yb6 Ge6 Pd6: Unable to get decomposition for PDEntry : Yb6 Ge6 Pd6 with energy = -65.2592
+Error calculating energy above hull for Yb1 Ag1 Hg2: Unable to get decomposition for PDEntry : Yb1 Ag1 Hg2 with energy = -6.5571
+Error calculating energy above hull for Yb2: Unable to get decomposition for PDEntry : Yb2 with energy = -3.0339
+Epoch 0:  38%|███▊      | 38/100 [34:31<56:19,  0.02it/s, train/scaled_loss=-3.21e-6, train/loss=-0.00016, train/sorrogate_objective=3.29e-7, train/kl_div=5.83e-7, train/entropy=16.10, train/log_ratio=-9.26e-5, train/ratio=1.000, train/reward=1.740, train/advantages=-4.17e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  38%|███▊      | 38/100 [34:31<56:19,  0.02it/s, train/scaled_loss=9.85e-6, train/loss=0.000492, train/sorrogate_objective=-0.000649, train/kl_div=4.48e-6, train/entropy=16.10, train/log_ratio=-0.000167, train/ratio=1.000, train/reward=1.700, train/advantages=3.2e-8, val/reward=1.760, val/advantages=3.43e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb3 Ga9 Pt2: Unable to get decomposition for PDEntry : Yb3 Ga9 Pt2 with energy = -47.3424
+Error calculating energy above hull for Yb1 In5 Ir1: Unable to get decomposition for PDEntry : Yb1 In5 Ir1 with energy = -26.3433
+Error calculating energy above hull for Yb1 Lu2 Se4: Unable to get decomposition for PDEntry : Yb1 Lu2 Se4 with energy = -37.3981
+Error calculating energy above hull for Yb2 Cd2 In2: Unable to get decomposition for PDEntry : Yb2 Cd2 In2 with energy = -12.6563
+Error calculating energy above hull for Yb3 Cu2 S5: Unable to get decomposition for PDEntry : Yb3 Cu2 S5 with energy = -38.6428
+Epoch 0:  39%|███▉      | 39/100 [35:22<55:20,  0.02it/s, train/scaled_loss=9.85e-6, train/loss=0.000492, train/sorrogate_objective=-0.000649, train/kl_div=4.48e-6, train/entropy=16.10, train/log_ratio=-0.000167, train/ratio=1.000, train/reward=1.700, train/advantages=3.2e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  39%|███▉      | 39/100 [35:22<55:20,  0.02it/s, train/scaled_loss=7.32e-6, train/loss=0.000366, train/sorrogate_objective=-0.000521, train/kl_div=4.71e-6, train/entropy=16.00, train/log_ratio=-0.000261, train/ratio=1.000, train/reward=1.560, train/advantages=2.98e-8, val/reward=1.760, val/advantages=3.43e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 In8 Co1: Unable to get decomposition for PDEntry : Yb2 In8 Co1 with energy = -34.9427
+Error calculating energy above hull for Yb1 Cu4 Ni1: Unable to get decomposition for PDEntry : Yb1 Cu4 Ni1 with energy = -22.5028
+Epoch 0:  40%|████      | 40/100 [36:10<54:15,  0.02it/s, train/scaled_loss=7.32e-6, train/loss=0.000366, train/sorrogate_objective=-0.000521, train/kl_div=4.71e-6, train/entropy=16.00, train/log_ratio=-0.000261, train/ratio=1.000, train/reward=1.560, train/advantages=2.98e-8, val/reward=1.760, val/advantages=3.43e-8]Epoch 0:  40%|████      | 40/100 [36:10<54:15,  0.02it/s, train/scaled_loss=-1.91e-7, train/loss=-9.53e-6, train/sorrogate_objective=-0.00015, train/kl_div=1.41e-6, train/entropy=16.00, train/log_ratio=-0.000201, train/ratio=1.000, train/reward=1.560, train/advantages=-3.73e-8, val/reward=1.760, val/advantages=3.43e-8]
+Validation: |          | 0/? [00:00<?, ?it/s][A
+Validation:   0%|          | 0/1 [00:00<?, ?it/s][A
+Validation DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s][AUserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Tm1 Ir2: Unable to get decomposition for PDEntry : Yb1 Tm1 Ir2 with energy = -26.3127
+Error calculating energy above hull for Yb1 Eu1 Hg2: Unable to get decomposition for PDEntry : Yb1 Eu1 Hg2 with energy = -14.7407
+Error calculating energy above hull for Yb2 C12: Unable to get decomposition for PDEntry : Yb2 C12 with energy = -94.3996
+Error calculating energy above hull for Yb4 Ga12 Cu4: Unable to get decomposition for PDEntry : Yb4 Ga12 Cu4 with energy = -31.0253
+Error calculating energy above hull for Yb12 Si4 O4: Unable to get decomposition for PDEntry : Yb12 Si4 O4 with energy = -71.4385
+Error calculating energy above hull for Yb2 Al3 H4 C1 O10: Unable to get decomposition for PDEntry : Yb2 Al3 H4 C1 O10 with energy = -98.7366
+Error calculating energy above hull for Yb3 Pd3 Pb3: Unable to get decomposition for PDEntry : Yb3 Pd3 Pb3 with energy = -37.4140
+
+Validation DataLoader 0: 100%|██████████| 1/1 [00:36<00:00,  0.03it/s][A
+                                                                      [AEpoch 0:  40%|████      | 40/100 [36:52<55:18,  0.02it/s, train/scaled_loss=-1.91e-7, train/loss=-9.53e-6, train/sorrogate_objective=-0.00015, train/kl_div=1.41e-6, train/entropy=16.00, train/log_ratio=-0.000201, train/ratio=1.000, train/reward=1.560, train/advantages=-3.73e-8, val/reward=1.650, val/advantages=6.56e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Pd1 Au1: Unable to get decomposition for PDEntry : Yb2 Pd1 Au1 with energy = -15.1423
+Error calculating energy above hull for Na1 Yb1 Pd2: Unable to get decomposition for PDEntry : Na1 Yb1 Pd2 with energy = -15.0346
+Error calculating energy above hull for Yb2 Zn1 Ga1: Unable to get decomposition for PDEntry : Yb2 Zn1 Ga1 with energy = -9.0500
+Error calculating energy above hull for Yb2 Ag4: Unable to get decomposition for PDEntry : Yb2 Ag4 with energy = -16.0489
+Error calculating energy above hull for Li1 Yb1 Rh2: Unable to get decomposition for PDEntry : Li1 Yb1 Rh2 with energy = -19.5148
+Error calculating energy above hull for Yb1 Sc1 Hg2: Unable to get decomposition for PDEntry : Yb1 Sc1 Hg2 with energy = -10.4510
+Error calculating energy above hull for Yb1 Tl1 Ag2: Unable to get decomposition for PDEntry : Yb1 Tl1 Ag2 with energy = -10.6107
+Error calculating energy above hull for Yb2 Zn1 Mo1: Unable to get decomposition for PDEntry : Yb2 Zn1 Mo1 with energy = -13.4523
+Epoch 0:  41%|████      | 41/100 [37:40<54:12,  0.02it/s, train/scaled_loss=-1.91e-7, train/loss=-9.53e-6, train/sorrogate_objective=-0.00015, train/kl_div=1.41e-6, train/entropy=16.00, train/log_ratio=-0.000201, train/ratio=1.000, train/reward=1.560, train/advantages=-3.73e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  41%|████      | 41/100 [37:40<54:12,  0.02it/s, train/scaled_loss=-1.72e-7, train/loss=-8.6e-6, train/sorrogate_objective=-0.00015, train/kl_div=1.61e-6, train/entropy=16.00, train/log_ratio=-0.000161, train/ratio=1.000, train/reward=1.880, train/advantages=2.09e-8, val/reward=1.650, val/advantages=6.56e-8]  UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Cu6 Te6: Unable to get decomposition for PDEntry : Yb2 Cu6 Te6 with energy = -52.6778
+Error calculating energy above hull for Yb6 N8: Unable to get decomposition for PDEntry : Yb6 N8 with energy = -64.8674
+Error calculating energy above hull for Yb1 In1: Unable to get decomposition for PDEntry : Yb1 In1 with energy = -5.2250
+Error calculating energy above hull for Yb1 Ag1: Unable to get decomposition for PDEntry : Yb1 Ag1 with energy = -5.1921
+Error calculating energy above hull for Yb1 In1: Unable to get decomposition for PDEntry : Yb1 In1 with energy = -5.2358
+Error calculating energy above hull for Yb1 In1: Unable to get decomposition for PDEntry : Yb1 In1 with energy = -5.2397
+Error calculating energy above hull for Yb1 Rh1: Unable to get decomposition for PDEntry : Yb1 Rh1 with energy = -9.9882
+Epoch 0:  42%|████▏     | 42/100 [38:33<53:14,  0.02it/s, train/scaled_loss=-1.72e-7, train/loss=-8.6e-6, train/sorrogate_objective=-0.00015, train/kl_div=1.61e-6, train/entropy=16.00, train/log_ratio=-0.000161, train/ratio=1.000, train/reward=1.880, train/advantages=2.09e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  42%|████▏     | 42/100 [38:33<53:14,  0.02it/s, train/scaled_loss=7.11e-6, train/loss=0.000356, train/sorrogate_objective=-0.000513, train/kl_div=3.86e-6, train/entropy=16.10, train/log_ratio=-0.000167, train/ratio=1.000, train/reward=1.590, train/advantages=-2.94e-8, val/reward=1.650, val/advantages=6.56e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb3 Sn3 Ni3: Unable to get decomposition for PDEntry : Yb3 Sn3 Ni3 with energy = -37.0975
+Error calculating energy above hull for Yb4 Ni4 Ge4: Unable to get decomposition for PDEntry : Yb4 Ni4 Ge4 with energy = -55.4345
+Error calculating energy above hull for Yb2 Ga1 Hg1: Unable to get decomposition for PDEntry : Yb2 Ga1 Hg1 with energy = -8.6765
+Error calculating energy above hull for Yb1 Lu1 Zn2: Unable to get decomposition for PDEntry : Yb1 Lu1 Zn2 with energy = -9.8768
+Error calculating energy above hull for Sr1 Yb3: Unable to get decomposition for PDEntry : Sr1 Yb3 with energy = -6.1595
+Error calculating energy above hull for Yb8: Unable to get decomposition for PDEntry : Yb8 with energy = -12.1260
+Epoch 0:  43%|████▎     | 43/100 [39:21<52:09,  0.02it/s, train/scaled_loss=7.11e-6, train/loss=0.000356, train/sorrogate_objective=-0.000513, train/kl_div=3.86e-6, train/entropy=16.10, train/log_ratio=-0.000167, train/ratio=1.000, train/reward=1.590, train/advantages=-2.94e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  43%|████▎     | 43/100 [39:21<52:09,  0.02it/s, train/scaled_loss=2.74e-6, train/loss=0.000137, train/sorrogate_objective=-0.000295, train/kl_div=2.39e-6, train/entropy=16.00, train/log_ratio=-9.75e-5, train/ratio=1.000, train/reward=1.560, train/advantages=-1.49e-8, val/reward=1.650, val/advantages=6.56e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Zn1: Unable to get decomposition for PDEntry : Yb1 Zn1 with energy = -3.4365
+Error calculating energy above hull for Yb1 Eu1 Cd1 In1: Unable to get decomposition for PDEntry : Yb1 Eu1 Cd1 In1 with energy = -17.2558
+Error calculating energy above hull for Yb1 Al1 Ag2: Unable to get decomposition for PDEntry : Yb1 Al1 Ag2 with energy = -12.1312
+Error calculating energy above hull for Yb1 Al1 Ir2: Unable to get decomposition for PDEntry : Yb1 Al1 Ir2 with energy = -25.1231
+Error calculating energy above hull for Yb2 Ag1 Pd1: Unable to get decomposition for PDEntry : Yb2 Ag1 Pd1 with energy = -13.6415
+Error calculating energy above hull for Na1 Yb2 Tl1: Unable to get decomposition for PDEntry : Na1 Yb2 Tl1 with energy = -7.5658
+Error calculating energy above hull for Yb2 In1 Pb1: Unable to get decomposition for PDEntry : Yb2 In1 Pb1 with energy = -11.5763
+Error calculating energy above hull for Yb1 Al4 Fe8: Unable to get decomposition for PDEntry : Yb1 Al4 Fe8 with energy = -49.0304
+Error calculating energy above hull for Yb1 Al7 Fe5: Unable to get decomposition for PDEntry : Yb1 Al7 Fe5 with energy = -66.9930
+Epoch 0:  44%|████▍     | 44/100 [40:10<51:07,  0.02it/s, train/scaled_loss=2.74e-6, train/loss=0.000137, train/sorrogate_objective=-0.000295, train/kl_div=2.39e-6, train/entropy=16.00, train/log_ratio=-9.75e-5, train/ratio=1.000, train/reward=1.560, train/advantages=-1.49e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  44%|████▍     | 44/100 [40:10<51:07,  0.02it/s, train/scaled_loss=-1.45e-7, train/loss=-7.26e-6, train/sorrogate_objective=-0.000152, train/kl_div=1.5e-6, train/entropy=16.00, train/log_ratio=-0.000102, train/ratio=1.000, train/reward=1.710, train/advantages=4.02e-8, val/reward=1.650, val/advantages=6.56e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Cu2 Pb2: Unable to get decomposition for PDEntry : Yb2 Cu2 Pb2 with energy = -20.7094
+Error calculating energy above hull for Yb1 Au2: Unable to get decomposition for PDEntry : Yb1 Au2 with energy = -10.3702
+Error calculating energy above hull for Yb1 Cd2: Unable to get decomposition for PDEntry : Yb1 Cd2 with energy = -4.3807
+Error calculating energy above hull for Yb2 Mo2 O8: Unable to get decomposition for PDEntry : Yb2 Mo2 O8 with energy = -66.7144
+Epoch 0:  45%|████▌     | 45/100 [40:57<50:03,  0.02it/s, train/scaled_loss=-1.45e-7, train/loss=-7.26e-6, train/sorrogate_objective=-0.000152, train/kl_div=1.5e-6, train/entropy=16.00, train/log_ratio=-0.000102, train/ratio=1.000, train/reward=1.710, train/advantages=4.02e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  45%|████▌     | 45/100 [40:57<50:03,  0.02it/s, train/scaled_loss=1.18e-6, train/loss=5.9e-5, train/sorrogate_objective=-0.000218, train/kl_div=1.23e-6, train/entropy=16.00, train/log_ratio=9.67e-6, train/ratio=1.000, train/reward=1.620, train/advantages=-1.44e-7, val/reward=1.650, val/advantages=6.56e-8]   UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Cu6 Se6: Unable to get decomposition for PDEntry : Yb2 Cu6 Se6 with energy = -40.2219
+Error calculating energy above hull for Yb1 Cu5: Unable to get decomposition for PDEntry : Yb1 Cu5 with energy = 32.6211
+Error calculating energy above hull for Yb4 In2 Cu4: Unable to get decomposition for PDEntry : Yb4 In2 Cu4 with energy = -31.5801
+Error calculating energy above hull for Yb4 Si2 Ni4: Unable to get decomposition for PDEntry : Yb4 Si2 Ni4 with energy = -41.5649
+Epoch 0:  46%|████▌     | 46/100 [41:49<49:06,  0.02it/s, train/scaled_loss=1.18e-6, train/loss=5.9e-5, train/sorrogate_objective=-0.000218, train/kl_div=1.23e-6, train/entropy=16.00, train/log_ratio=9.67e-6, train/ratio=1.000, train/reward=1.620, train/advantages=-1.44e-7, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  46%|████▌     | 46/100 [41:49<49:06,  0.02it/s, train/scaled_loss=-2.36e-6, train/loss=-0.000118, train/sorrogate_objective=-4.18e-5, train/kl_div=6.65e-7, train/entropy=16.00, train/log_ratio=6.71e-5, train/ratio=1.000, train/reward=1.700, train/advantages=-8.94e-9, val/reward=1.650, val/advantages=6.56e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Ba2 Yb2 P4 S12: Unable to get decomposition for PDEntry : Ba2 Yb2 P4 S12 with energy = 98.6279
+Error calculating energy above hull for Yb2 B6 Rh9: Unable to get decomposition for PDEntry : Yb2 B6 Rh9 with energy = -115.2240
+Error calculating energy above hull for Yb2 Co4 O11: Unable to get decomposition for PDEntry : Yb2 Co4 O11 with energy = -15.1313
+Epoch 0:  47%|████▋     | 47/100 [42:42<48:09,  0.02it/s, train/scaled_loss=-2.36e-6, train/loss=-0.000118, train/sorrogate_objective=-4.18e-5, train/kl_div=6.65e-7, train/entropy=16.00, train/log_ratio=6.71e-5, train/ratio=1.000, train/reward=1.700, train/advantages=-8.94e-9, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  47%|████▋     | 47/100 [42:42<48:09,  0.02it/s, train/scaled_loss=-1.52e-6, train/loss=-7.58e-5, train/sorrogate_objective=-8.37e-5, train/kl_div=9.03e-7, train/entropy=16.00, train/log_ratio=-2.82e-5, train/ratio=1.000, train/reward=1.660, train/advantages=-2.09e-8, val/reward=1.650, val/advantages=6.56e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb8 Al4: Unable to get decomposition for PDEntry : Yb8 Al4 with energy = -24.3162
+Error calculating energy above hull for Yb4 Al4 Rh4: Unable to get decomposition for PDEntry : Yb4 Al4 Rh4 with energy = -60.0224
+Error calculating energy above hull for Yb6 Cd2 Au4: Unable to get decomposition for PDEntry : Yb6 Cd2 Au4 with energy = -31.4919
+Error calculating energy above hull for Yb1 Si2 Rh3: Unable to get decomposition for PDEntry : Yb1 Si2 Rh3 with energy = -40.2080
+Epoch 0:  48%|████▊     | 48/100 [43:32<47:09,  0.02it/s, train/scaled_loss=-1.52e-6, train/loss=-7.58e-5, train/sorrogate_objective=-8.37e-5, train/kl_div=9.03e-7, train/entropy=16.00, train/log_ratio=-2.82e-5, train/ratio=1.000, train/reward=1.660, train/advantages=-2.09e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  48%|████▊     | 48/100 [43:32<47:09,  0.02it/s, train/scaled_loss=-1.53e-6, train/loss=-7.66e-5, train/sorrogate_objective=-8.29e-5, train/kl_div=8.39e-7, train/entropy=16.00, train/log_ratio=-0.000215, train/ratio=1.000, train/reward=1.930, train/advantages=-9.54e-8, val/reward=1.650, val/advantages=6.56e-8]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Na6 Yb2: Unable to get decomposition for PDEntry : Na6 Yb2 with energy = -10.1042
+Error calculating energy above hull for Yb1 Cu2 Si2: Unable to get decomposition for PDEntry : Yb1 Cu2 Si2 with energy = -6.1394
+Error calculating energy above hull for Yb1 Ga3 Pt1: Unable to get decomposition for PDEntry : Yb1 Ga3 Pt1 with energy = -20.0782
+Error calculating energy above hull for Ba2 Yb1 Re1 O6: Unable to get decomposition for PDEntry : Ba2 Yb1 Re1 O6 with energy = -73.1660
+Epoch 0:  49%|████▉     | 49/100 [44:16<46:04,  0.02it/s, train/scaled_loss=-1.53e-6, train/loss=-7.66e-5, train/sorrogate_objective=-8.29e-5, train/kl_div=8.39e-7, train/entropy=16.00, train/log_ratio=-0.000215, train/ratio=1.000, train/reward=1.930, train/advantages=-9.54e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  49%|████▉     | 49/100 [44:16<46:04,  0.02it/s, train/scaled_loss=-2.72e-6, train/loss=-0.000136, train/sorrogate_objective=-2.29e-5, train/kl_div=1.24e-6, train/entropy=16.00, train/log_ratio=2.15e-5, train/ratio=1.000, train/reward=1.730, train/advantages=-4.77e-8, val/reward=1.650, val/advantages=6.56e-8] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb1 Ho1 Zn2: Unable to get decomposition for PDEntry : Yb1 Ho1 Zn2 with energy = -9.9874
+Error calculating energy above hull for Yb1 Dy1 Hg2: Unable to get decomposition for PDEntry : Yb1 Dy1 Hg2 with energy = -8.9961
+Error calculating energy above hull for Yb1 Pb3: Unable to get decomposition for PDEntry : Yb1 Pb3 with energy = -13.9998
+Error calculating energy above hull for Yb1 In5 Rh1: Unable to get decomposition for PDEntry : Yb1 In5 Rh1 with energy = -25.2985
+Epoch 0:  50%|█████     | 50/100 [45:03<45:03,  0.02it/s, train/scaled_loss=-2.72e-6, train/loss=-0.000136, train/sorrogate_objective=-2.29e-5, train/kl_div=1.24e-6, train/entropy=16.00, train/log_ratio=2.15e-5, train/ratio=1.000, train/reward=1.730, train/advantages=-4.77e-8, val/reward=1.650, val/advantages=6.56e-8]Epoch 0:  50%|█████     | 50/100 [45:03<45:03,  0.02it/s, train/scaled_loss=8.33e-7, train/loss=4.16e-5, train/sorrogate_objective=-0.000201, train/kl_div=1.27e-6, train/entropy=16.10, train/log_ratio=4.96e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-7.3e-8, val/reward=1.650, val/advantages=6.56e-8]   
+Validation: |          | 0/? [00:00<?, ?it/s][A
+Validation:   0%|          | 0/1 [00:00<?, ?it/s][A
+Validation DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s][AUserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Error calculating energy above hull for Yb2 Zn8 Cu4: Unable to get decomposition for PDEntry : Yb2 Zn8 Cu4 with energy = -30.2255
+
+Validation DataLoader 0: 100%|██████████| 1/1 [00:36<00:00,  0.03it/s][A
+                                                                      [AEpoch 0:  50%|█████     | 50/100 [45:45<45:45,  0.02it/s, train/scaled_loss=8.33e-7, train/loss=4.16e-5, train/sorrogate_objective=-0.000201, train/kl_div=1.27e-6, train/entropy=16.10, train/log_ratio=4.96e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-7.3e-8, val/reward=1.740, val/advantages=-6.41e-8]Epoch 0:  50%|█████     | 50/100 [45:45<45:45,  0.02it/s, train/scaled_loss=8.33e-7, train/loss=4.16e-5, train/sorrogate_objective=-0.000201, train/kl_div=1.27e-6, train/entropy=16.10, train/log_ratio=4.96e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-7.3e-8, val/reward=1.740, val/advantages=-6.41e-8]`Trainer.fit` stopped: `max_steps=100` reached.
+Epoch 0:  50%|█████     | 50/100 [45:45<45:45,  0.02it/s, train/scaled_loss=8.33e-7, train/loss=4.16e-5, train/sorrogate_objective=-0.000201, train/kl_div=1.27e-6, train/entropy=16.10, train/log_ratio=4.96e-5, train/ratio=1.000, train/reward=1.680, train/advantages=-7.3e-8, val/reward=1.740, val/advantages=-6.41e-8]

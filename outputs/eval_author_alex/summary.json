@@ -1,0 +1,19 @@
+{
+ "structures": "benchmarks/dng/chemeleon2_rl_dng_alex_mp_20.json.gz",
+ "n": 10000,
+ "reference_dataset": "alex-mp-20",
+ "phase_diagram": null,
+ "metrics": [
+  "unique",
+  "novel",
+  "composition_validity",
+  "structure_diversity",
+  "composition_diversity"
+ ],
+ "seconds": 268.4,
+ "avg_unique": 0.8867,
+ "avg_novel": 0.9752,
+ "avg_composition_validity": 0.9484,
+ "avg_structure_diversity": 0.5282266458358706,
+ "avg_composition_diversity": 0.0035452825261066342
+}

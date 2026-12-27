@@ -1,0 +1,92 @@
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: Cannot reach https://huggingface.co/hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.)
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 8 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 4 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 2 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 12 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 6 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 16 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 1 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 10 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 24 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 18 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 5 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 14 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 20 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 28 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 3 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 17 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 7 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 40 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 32 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 11 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 30 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 9 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 26 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 13 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 15 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 4 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 8 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 2 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 10 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 1 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 6 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 12 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 16 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 24 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 18 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 20 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 3 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 28 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 14 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 5 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 11 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/pymatgen/core/structure.py:3107: UserWarning: Issues encountered while parsing CIF: 9 fractional coordinates rounded to ideal values to avoid issues with finite precision.
+  struct = parser.parse_structures(primitive=primitive)[0]
+loaded 675204 structures
+saved structures
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/lightning/pytorch/utilities/parsing.py:210: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/lightning/pytorch/utilities/parsing.py:210: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+alex_mp_20_all_structure_features.pt [675204, 8]
+alex_mp_20_all_composition_features.pt [675204, 512]
+done in 233s

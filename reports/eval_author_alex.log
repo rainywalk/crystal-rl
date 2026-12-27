@@ -1,0 +1,29 @@
+
+libgomp: Invalid value for environment variable OMP_NUM_THREADS
+
+libgomp: Invalid value for environment variable OMP_NUM_THREADS
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7f6c8bd603d0>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: 4d0fbffb-9967-4e41-8996-9dcce49c2c9c)'))
+Loaded reference 675204 structures
+Checking novelty:   0%|          | 0/10000 [00:00<?, ?it/s]Checking novelty:   2%|▏         | 154/10000 [00:00<00:06, 1539.36it/s]Checking novelty:   4%|▍         | 431/10000 [00:00<00:04, 2054.85it/s]Checking novelty:   6%|▋         | 634/10000 [00:00<00:05, 1818.69it/s]Checking novelty:   8%|▊         | 817/10000 [00:00<00:05, 1796.36it/s]Checking novelty:  10%|▉         | 997/10000 [00:00<00:06, 1465.05it/s]Checking novelty:  12%|█▏        | 1151/10000 [00:00<00:06, 1453.56it/s]Checking novelty:  14%|█▍        | 1396/10000 [00:00<00:04, 1728.19it/s]Checking novelty:  16%|█▌        | 1577/10000 [00:01<00:05, 1429.54it/s]Checking novelty:  18%|█▊        | 1766/10000 [00:01<00:05, 1544.58it/s]Checking novelty:  19%|█▉        | 1945/10000 [00:01<00:05, 1609.05it/s]Checking novelty:  21%|██        | 2115/10000 [00:01<00:04, 1580.20it/s]Checking novelty:  24%|██▎       | 2354/10000 [00:01<00:04, 1799.07it/s]Checking novelty:  25%|██▌       | 2541/10000 [00:01<00:04, 1617.74it/s]Checking novelty:  27%|██▋       | 2712/10000 [00:01<00:04, 1609.78it/s]Checking novelty:  30%|██▉       | 2964/10000 [00:01<00:03, 1854.01it/s]Checking novelty:  32%|███▏      | 3156/10000 [00:01<00:04, 1592.95it/s]Checking novelty:  33%|███▎      | 3326/10000 [00:02<00:04, 1581.29it/s]Checking novelty:  35%|███▍      | 3492/10000 [00:02<00:04, 1510.84it/s]Checking novelty:  37%|███▋      | 3739/10000 [00:02<00:03, 1756.70it/s]Checking novelty:  39%|███▉      | 3922/10000 [00:02<00:03, 1612.23it/s]Checking novelty:  41%|████      | 4111/10000 [00:02<00:03, 1671.16it/s]Checking novelty:  43%|████▎     | 4284/10000 [00:02<00:03, 1679.46it/s]Checking novelty:  45%|████▍     | 4456/10000 [00:02<00:03, 1605.19it/s]Checking novelty:  46%|████▌     | 4621/10000 [00:02<00:03, 1602.29it/s]Checking novelty:  48%|████▊     | 4801/10000 [00:02<00:03, 1622.94it/s]Checking novelty:  50%|████▉     | 4965/10000 [00:03<00:03, 1387.03it/s]Checking novelty:  52%|█████▏    | 5173/10000 [00:03<00:03, 1560.69it/s]Checking novelty:  53%|█████▎    | 5337/10000 [00:03<00:03, 1545.14it/s]Checking novelty:  55%|█████▍    | 5497/10000 [00:03<00:03, 1412.51it/s]Checking novelty:  57%|█████▋    | 5676/10000 [00:03<00:02, 1510.41it/s]Checking novelty:  60%|█████▉    | 5957/10000 [00:03<00:02, 1596.82it/s]Checking novelty:  61%|██████▏   | 6132/10000 [00:03<00:02, 1613.89it/s]Checking novelty:  64%|██████▎   | 6355/10000 [00:03<00:02, 1771.43it/s]Checking novelty:  66%|██████▌   | 6609/10000 [00:04<00:01, 1974.59it/s]Checking novelty:  68%|██████▊   | 6811/10000 [00:04<00:01, 1649.29it/s]Checking novelty:  70%|███████   | 7012/10000 [00:04<00:01, 1662.58it/s]Checking novelty:  72%|███████▏  | 7187/10000 [00:04<00:01, 1640.40it/s]Checking novelty:  74%|███████▎  | 7367/10000 [00:04<00:01, 1634.43it/s]Checking novelty:  75%|███████▌  | 7535/10000 [00:04<00:01, 1617.32it/s]Checking novelty:  77%|███████▋  | 7700/10000 [00:04<00:01, 1430.16it/s]Checking novelty:  78%|███████▊  | 7848/10000 [00:04<00:01, 1382.76it/s]Checking novelty:  81%|████████  | 8065/10000 [00:05<00:01, 1477.18it/s]Checking novelty:  82%|████████▏ | 8241/10000 [00:05<00:01, 1549.47it/s]Checking novelty:  84%|████████▍ | 8399/10000 [00:05<00:01, 1497.63it/s]Checking novelty:  86%|████████▌ | 8564/10000 [00:05<00:00, 1519.73it/s]Checking novelty:  87%|████████▋ | 8718/10000 [00:05<00:00, 1448.55it/s]Checking novelty:  90%|████████▉ | 8954/10000 [00:05<00:00, 1611.06it/s]Checking novelty:  91%|█████████ | 9116/10000 [00:05<00:00, 1294.38it/s]Checking novelty:  93%|█████████▎| 9302/10000 [00:05<00:00, 1427.70it/s]Checking novelty:  95%|█████████▍| 9455/10000 [00:06<00:00, 1262.53it/s]Checking novelty:  97%|█████████▋| 9692/10000 [00:06<00:00, 1519.60it/s]Checking novelty:  99%|█████████▉| 9935/10000 [00:06<00:00, 1749.44it/s]Checking novelty: 100%|██████████| 10000/10000 [00:06<00:00, 1586.87it/s]
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/lightning/pytorch/utilities/parsing.py:210: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+/root/autodl-tmp/chemeleon2/code/.venv/lib/python3.11/site-packages/lightning/pytorch/utilities/parsing.py:210: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Saved results to ../outputs/eval_author_alex/per_structure.csv.
+{
+ "structures": "benchmarks/dng/chemeleon2_rl_dng_alex_mp_20.json.gz",
+ "n": 10000,
+ "reference_dataset": "alex-mp-20",
+ "phase_diagram": null,
+ "metrics": [
+  "unique",
+  "novel",
+  "composition_validity",
+  "structure_diversity",
+  "composition_diversity"
+ ],
+ "seconds": 268.4,
+ "avg_unique": 0.8867,
+ "avg_novel": 0.9752,
+ "avg_composition_validity": 0.9484,
+ "avg_structure_diversity": 0.5282266458358706,
+ "avg_composition_diversity": 0.0035452825261066342
+}

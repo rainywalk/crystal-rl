@@ -1,0 +1,15 @@
+# @package _global_
+# LDM training with null conditioning on MP-20
+# Inherits all defaults from train_ldm.yaml
+
+ldm_module:
+  vae_ckpt_path: ${hub:mp_20_vae}
+
+data:
+  target_condition: null
+
+logger:
+  wandb:
+    name: "ldm_dng"
+    group: "${task_name}/${data.dataset_type}"
+    tags: ["ldm", "dng", "null_condition"]

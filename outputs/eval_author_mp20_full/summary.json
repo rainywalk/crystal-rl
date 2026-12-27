@@ -1,0 +1,26 @@
+{
+ "structures": "benchmarks/dng/chemeleon2_rl_dng_mp_20.json.gz",
+ "n": 10000,
+ "reference_dataset": "mp-20",
+ "phase_diagram": "mp-all",
+ "metrics": [
+  "unique",
+  "novel",
+  "e_above_hull",
+  "composition_validity",
+  "structure_diversity",
+  "composition_diversity"
+ ],
+ "seconds": 701.5,
+ "avg_unique": 0.7947,
+ "avg_novel": 0.965,
+ "avg_is_metastable": 0.409,
+ "avg_is_stable": 0.0201,
+ "avg_e_above_hull": 1.033510935389916,
+ "avg_composition_validity": 0.8882,
+ "avg_structure_diversity": 0.4012797353607693,
+ "avg_composition_diversity": 0.030037756488582947,
+ "avg_MSUN": 0.2604,
+ "avg_SUN": 0.0135,
+ "n_e_above_hull_nan": 0
+}

@@ -1,0 +1,808 @@
+
+libgomp: Invalid value for environment variable OMP_NUM_THREADS
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7fdcaa419390>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: a081b021-8de3-4459-9519-c280e1ac2a76)'))
+Running with config: data:
+  _target_: src.data.datamodule.DataModule
+  data_dir: ${paths.data_dir}/mp-20
+  batch_size: 2
+  dataset_type: mp_20
+  target_condition: null
+  mace_features: false
+  num_workers: 2
+  pin_memory: false
+rl_module:
+  _target_: src.rl_module.rl_module.RLModule
+  ldm_ckpt_path: ${hub:mp_20_ldm_base}
+  vae_ckpt_path: ${hub:mp_20_vae}
+  rl_configs:
+    clip_ratio: 0.001
+    kl_weight: 1.0
+    entropy_weight: 1.0e-05
+    num_group_samples: 8
+    group_reward_norm: true
+    num_inner_batch: 2
+  reward_fn:
+    _target_: src.rl_module.reward.ReinforceReward
+    normalize_fn: std
+    eps: 0.0001
+    reference_dataset: mp-20
+    components:
+    - _target_: src.rl_module.components.CreativityReward
+      weight: 1.0
+      normalize_fn: null
+    - _target_: src.rl_module.components.EnergyReward
+      weight: 1.0
+      normalize_fn: norm
+    - _target_: src.rl_module.components.StructureDiversityReward
+      weight: 0.1
+      normalize_fn: norm
+    - _target_: src.rl_module.components.CompositionDiversityReward
+      weight: 1.0
+      normalize_fn: norm
+  sampling_configs:
+    sampler: ddim
+    sampling_steps: 50
+    eta: 1.0
+    cfg_scale: 2.0
+    collect_trajectory: true
+    progress: false
+  optimizer:
+    _target_: torch.optim.AdamW
+    _partial_: true
+    lr: 1.0e-05
+    weight_decay: 0.0
+  scheduler: ${scheduler}
+callbacks:
+  model_checkpoint:
+    _target_: lightning.pytorch.callbacks.ModelCheckpoint
+    verbose: false
+    save_last: true
+    save_top_k: 1
+    mode: max
+    auto_insert_metric_name: false
+    dirpath: ${paths.output_dir}/checkpoints
+    filename: epoch{epoch:02d}-step{step:06d}-val_reward{val/reward:.2f}
+    monitor: val/reward
+    every_n_train_steps: ${trainer.log_every_n_steps}
+  model_summary:
+    _target_: lightning.pytorch.callbacks.RichModelSummary
+    max_depth: -1
+scheduler:
+  _target_: torch.optim.lr_scheduler.ConstantLR
+  _partial_: true
+  factor: 1.0
+paths:
+  root_dir: .
+  data_dir: ${paths.root_dir}/data/
+  log_dir: ${paths.root_dir}/logs/
+  output_dir: ${hydra:runtime.output_dir}
+  work_dir: ${hydra:runtime.cwd}
+trainer:
+  _target_: lightning.pytorch.trainer.Trainer
+  default_root_dir: ${paths.output_dir}
+  max_steps: 1
+  strategy: ddp
+  accelerator: gpu
+  devices: 1
+  gradient_clip_val: null
+  limit_val_batches: 1
+  log_every_n_steps: 1
+  val_check_interval: 1
+  deterministic: false
+  limit_train_batches: 1
+logger:
+  wandb:
+    log_model: false
+    name: rl_dng_grpo
+task_name: train_rl
+ckpt_path: null
+seed: 0
+
+Data directory: ./data//mp-20
+[[36m2026-12-26 17:17:08,749[0m][[34mhuggingface_hub.file_download[0m][[33mWARNING[0m] - Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7fdcaa419390>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: a081b021-8de3-4459-9519-c280e1ac2a76)'))[0m
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7fdcaa1eaad0>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: 1a4d7771-6d37-430e-973c-96ffd9e5dfd7)'))
+[[36m2026-12-26 17:17:18,770[0m][[34mhuggingface_hub.file_download[0m][[33mWARNING[0m] - Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7fdcaa1eaad0>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: 1a4d7771-6d37-430e-973c-96ffd9e5dfd7)'))[0m
+
+libgomp: Invalid value for environment variable OMP_NUM_THREADS
+Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7fdca939f310>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: 8d7007bd-7ff1-4ac6-b341-4da2f099fe09)'))
+[[36m2026-12-26 17:17:28,913[0m][[34mhuggingface_hub.file_download[0m][[33mWARNING[0m] - Couldn't access the Hub to check for update but local file already exists. Defaulting to existing file. (error: (MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /hspark1212/chemeleon2-checkpoints/resolve/main/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x7fdca939f310>: Failed to establish a new connection: [Errno 101] Network is unreachable'))"), '(Request ID: 8d7007bd-7ff1-4ac6-b341-4da2f099fe09)'))[0m
+UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+Loaded reference 45229 structures
+Loaded phase diagram from /root/autodl-tmp/chemeleon2/code/benchmarks/assets/ppd-mp_all_entries_uncorrected_250409.pkl.gz with 25457 entries
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Using medium MPA-0 model as default MACE-MP model, to use previous (before 3.10) default model please specify 'medium' as model argument
+Using Materials Project MACE for MACECalculator with /root/.cache/mace/macempa0mediummodel
+Using float32 for MACECalculator, which is faster but less accurate. Recommended for MD. Use float64 for geometry optimization.
+[[36m2026-12-26 17:18:08,164[0m][[34mroot[0m][[32mINFO[0m] - CUDA version: 12.4, CUDA device: 0[0m
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'denoiser' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['denoiser'])`.
+Trainer already configured with model summary callbacks: [<class 'lightning.pytorch.callbacks.rich_model_summary.RichModelSummary'>]. Skipping setting a default `ModelSummary` callback.
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+HPU available: False, using: 0 HPUs
+`Trainer(limit_train_batches=1)` was configured so 1 batch per epoch will be used.
+`Trainer(limit_val_batches=1)` was configured so 1 batch will be used.
+`Trainer(val_check_interval=1)` was configured so validation will run after every batch.
+You are using a CUDA device ('NVIDIA A800-SXM4-80GB') that has Tensor Cores. To properly utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off precision for performance. For more details, read https://pytorch.org/docs/stable/generated/torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision
+Initializing distributed: GLOBAL_RANK: 0, MEMBER: 1/1
+----------------------------------------------------------------------------------------------------
+distributed_backend=nccl
+All distributed processes registered. Starting with 1 processes
+----------------------------------------------------------------------------------------------------
+
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Using head default out of ['default']
+Default dtype float32 does not match model dtype float64, converting models to float32.
+Loaded VAE from checkpoints/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt
+Loaded LDM from checkpoints/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt
+┏━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━┳━━━━━┳━━━━┓
+┃    ┃ Name                                                    ┃ T… ┃ Pa… ┃ M… ┃
+┡━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━╇━━━━━╇━━━━┩
+│ 0  │ reward_fn                                               │ R… │   0 │ t… │
+│ 1  │ reward_fn.components                                    │ M… │   0 │ t… │
+│ 2  │ reward_fn.components.0                                  │ C… │   0 │ t… │
+│ 3  │ reward_fn.components.1                                  │ E… │   0 │ t… │
+│ 4  │ reward_fn.components.2                                  │ S… │   0 │ t… │
+│ 5  │ reward_fn.components.3                                  │ C… │   0 │ t… │
+│ 6  │ ldm                                                     │ L… │ 180 │ t… │
+│    │                                                         │    │   M │    │
+│ 7  │ ldm.denoiser                                            │ D… │ 129 │ e… │
+│    │                                                         │    │   M │    │
+│ 8  │ ldm.denoiser.x_embedder                                 │ L… │ 6.9 │ e… │
+│    │                                                         │    │   K │    │
+│ 9  │ ldm.denoiser.t_embedder                                 │ T… │ 787 │ e… │
+│    │                                                         │    │   K │    │
+│ 10 │ ldm.denoiser.t_embedder.mlp                             │ S… │ 787 │ e… │
+│    │                                                         │    │   K │    │
+│ 11 │ ldm.denoiser.t_embedder.mlp.0                           │ L… │ 197 │ e… │
+│    │                                                         │    │   K │    │
+│ 12 │ ldm.denoiser.t_embedder.mlp.1                           │ S… │   0 │ e… │
+│ 13 │ ldm.denoiser.t_embedder.mlp.2                           │ L… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 14 │ ldm.denoiser.blocks                                     │ M… │ 127 │ e… │
+│    │                                                         │    │   M │    │
+│ 15 │ ldm.denoiser.blocks.0                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 16 │ ldm.denoiser.blocks.0.norm1                             │ L… │   0 │ e… │
+│ 17 │ ldm.denoiser.blocks.0.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 18 │ ldm.denoiser.blocks.0.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 19 │ ldm.denoiser.blocks.0.norm2                             │ L… │   0 │ e… │
+│ 20 │ ldm.denoiser.blocks.0.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 21 │ ldm.denoiser.blocks.0.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 22 │ ldm.denoiser.blocks.0.mlp.act                           │ G… │   0 │ e… │
+│ 23 │ ldm.denoiser.blocks.0.mlp.drop1                         │ D… │   0 │ e… │
+│ 24 │ ldm.denoiser.blocks.0.mlp.norm                          │ I… │   0 │ e… │
+│ 25 │ ldm.denoiser.blocks.0.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 26 │ ldm.denoiser.blocks.0.mlp.drop2                         │ D… │   0 │ e… │
+│ 27 │ ldm.denoiser.blocks.0.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 28 │ ldm.denoiser.blocks.0.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 29 │ ldm.denoiser.blocks.0.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 30 │ ldm.denoiser.blocks.1                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 31 │ ldm.denoiser.blocks.1.norm1                             │ L… │   0 │ e… │
+│ 32 │ ldm.denoiser.blocks.1.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 33 │ ldm.denoiser.blocks.1.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 34 │ ldm.denoiser.blocks.1.norm2                             │ L… │   0 │ e… │
+│ 35 │ ldm.denoiser.blocks.1.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 36 │ ldm.denoiser.blocks.1.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 37 │ ldm.denoiser.blocks.1.mlp.act                           │ G… │   0 │ e… │
+│ 38 │ ldm.denoiser.blocks.1.mlp.drop1                         │ D… │   0 │ e… │
+│ 39 │ ldm.denoiser.blocks.1.mlp.norm                          │ I… │   0 │ e… │
+│ 40 │ ldm.denoiser.blocks.1.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 41 │ ldm.denoiser.blocks.1.mlp.drop2                         │ D… │   0 │ e… │
+│ 42 │ ldm.denoiser.blocks.1.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 43 │ ldm.denoiser.blocks.1.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 44 │ ldm.denoiser.blocks.1.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 45 │ ldm.denoiser.blocks.2                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 46 │ ldm.denoiser.blocks.2.norm1                             │ L… │   0 │ e… │
+│ 47 │ ldm.denoiser.blocks.2.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 48 │ ldm.denoiser.blocks.2.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 49 │ ldm.denoiser.blocks.2.norm2                             │ L… │   0 │ e… │
+│ 50 │ ldm.denoiser.blocks.2.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 51 │ ldm.denoiser.blocks.2.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 52 │ ldm.denoiser.blocks.2.mlp.act                           │ G… │   0 │ e… │
+│ 53 │ ldm.denoiser.blocks.2.mlp.drop1                         │ D… │   0 │ e… │
+│ 54 │ ldm.denoiser.blocks.2.mlp.norm                          │ I… │   0 │ e… │
+│ 55 │ ldm.denoiser.blocks.2.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 56 │ ldm.denoiser.blocks.2.mlp.drop2                         │ D… │   0 │ e… │
+│ 57 │ ldm.denoiser.blocks.2.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 58 │ ldm.denoiser.blocks.2.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 59 │ ldm.denoiser.blocks.2.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 60 │ ldm.denoiser.blocks.3                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 61 │ ldm.denoiser.blocks.3.norm1                             │ L… │   0 │ e… │
+│ 62 │ ldm.denoiser.blocks.3.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 63 │ ldm.denoiser.blocks.3.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 64 │ ldm.denoiser.blocks.3.norm2                             │ L… │   0 │ e… │
+│ 65 │ ldm.denoiser.blocks.3.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 66 │ ldm.denoiser.blocks.3.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 67 │ ldm.denoiser.blocks.3.mlp.act                           │ G… │   0 │ e… │
+│ 68 │ ldm.denoiser.blocks.3.mlp.drop1                         │ D… │   0 │ e… │
+│ 69 │ ldm.denoiser.blocks.3.mlp.norm                          │ I… │   0 │ e… │
+│ 70 │ ldm.denoiser.blocks.3.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 71 │ ldm.denoiser.blocks.3.mlp.drop2                         │ D… │   0 │ e… │
+│ 72 │ ldm.denoiser.blocks.3.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 73 │ ldm.denoiser.blocks.3.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 74 │ ldm.denoiser.blocks.3.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 75 │ ldm.denoiser.blocks.4                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 76 │ ldm.denoiser.blocks.4.norm1                             │ L… │   0 │ e… │
+│ 77 │ ldm.denoiser.blocks.4.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 78 │ ldm.denoiser.blocks.4.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 79 │ ldm.denoiser.blocks.4.norm2                             │ L… │   0 │ e… │
+│ 80 │ ldm.denoiser.blocks.4.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 81 │ ldm.denoiser.blocks.4.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 82 │ ldm.denoiser.blocks.4.mlp.act                           │ G… │   0 │ e… │
+│ 83 │ ldm.denoiser.blocks.4.mlp.drop1                         │ D… │   0 │ e… │
+│ 84 │ ldm.denoiser.blocks.4.mlp.norm                          │ I… │   0 │ e… │
+│ 85 │ ldm.denoiser.blocks.4.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 86 │ ldm.denoiser.blocks.4.mlp.drop2                         │ D… │   0 │ e… │
+│ 87 │ ldm.denoiser.blocks.4.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 88 │ ldm.denoiser.blocks.4.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 89 │ ldm.denoiser.blocks.4.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 90 │ ldm.denoiser.blocks.5                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 91 │ ldm.denoiser.blocks.5.norm1                             │ L… │   0 │ e… │
+│ 92 │ ldm.denoiser.blocks.5.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 93 │ ldm.denoiser.blocks.5.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 94 │ ldm.denoiser.blocks.5.norm2                             │ L… │   0 │ e… │
+│ 95 │ ldm.denoiser.blocks.5.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 96 │ ldm.denoiser.blocks.5.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 97 │ ldm.denoiser.blocks.5.mlp.act                           │ G… │   0 │ e… │
+│ 98 │ ldm.denoiser.blocks.5.mlp.drop1                         │ D… │   0 │ e… │
+│ 99 │ ldm.denoiser.blocks.5.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.5.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.5.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.5.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.5.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.5.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.6.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.6.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.6.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.7.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.7.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.7.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.8.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.8.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.8.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9                                   │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.norm1                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.attn                              │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.attn.out_proj                     │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.9.norm2                             │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp                               │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.mlp.fc1                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.mlp.act                           │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp.drop1                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp.norm                          │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.mlp.fc2                           │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.mlp.drop2                         │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.adaLN_modulation                  │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.9.adaLN_modulation.0                │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.9.adaLN_modulation.1                │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10                                  │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.norm1                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.attn                             │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.attn.out_proj                    │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.10.norm2                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp                              │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.mlp.fc1                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.mlp.act                          │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp.drop1                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp.norm                         │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.mlp.fc2                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.mlp.drop2                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.adaLN_modulation                 │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.10.adaLN_modulation.0               │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.10.adaLN_modulation.1               │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11                                  │ D… │ 10… │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.norm1                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.attn                             │ M… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.attn.out_proj                    │ N… │ 590 │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.blocks.11.norm2                            │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp                              │ M… │ 4.7 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.mlp.fc1                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.mlp.act                          │ G… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp.drop1                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp.norm                         │ I… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.mlp.fc2                          │ L… │ 2.4 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.mlp.drop2                        │ D… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.adaLN_modulation                 │ S… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.blocks.11.adaLN_modulation.0               │ S… │   0 │ e… │
+│ 1… │ ldm.denoiser.blocks.11.adaLN_modulation.1               │ L… │ 3.5 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.final_layer                                │ F… │ 1.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.final_layer.norm_final                     │ L… │   0 │ e… │
+│ 1… │ ldm.denoiser.final_layer.linear                         │ L… │ 12… │ e… │
+│    │                                                         │    │   K │    │
+│ 1… │ ldm.denoiser.final_layer.adaLN_modulation               │ S… │ 1.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 1… │ ldm.denoiser.final_layer.adaLN_modulation.0             │ S… │   0 │ e… │
+│ 2… │ ldm.denoiser.final_layer.adaLN_modulation.1             │ L… │ 1.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae                                                 │ V… │ 51… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder                                         │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.atom_type_embedder                      │ E… │ 51… │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.lattices_embedder                       │ S… │ 267 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.lattices_embedder.0                     │ L… │ 4.6 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.lattices_embedder.1                     │ S… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.lattices_embedder.2                     │ L… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder                    │ S… │ 264 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder.0                  │ L… │ 1.5 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder.1                  │ S… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.frac_coords_embedder.2                  │ L… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer                             │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers                      │ M… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.0.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.1.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.2.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.3.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.4.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.5.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.dropout1           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.dropout2           │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.6.activation         │ G… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.7                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.dropout            │ D… │   0 │ e… │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 2… │ ldm.vae.encoder.transformer.layers.7.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.encoder.transformer.layers.7.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.encoder.transformer.layers.7.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.encoder.transformer.norm                        │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder                                         │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer                             │ T… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers                      │ M… │ 25… │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.0.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.1.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.2.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.3.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.4.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.5.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.6.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7                    │ T… │ 3.2 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.self_attn          │ M… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.self_attn.out_proj │ N… │ 262 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.linear1            │ L… │ 1.1 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.dropout            │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.linear2            │ L… │ 1.0 │ e… │
+│    │                                                         │    │   M │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.norm1              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.norm2              │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.dropout1           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.dropout2           │ D… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.layers.7.activation         │ G… │   0 │ e… │
+│ 3… │ ldm.vae.decoder.transformer.norm                        │ L… │ 1.0 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.atom_types_head                         │ L… │ 51… │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.frac_coords_head                        │ L… │ 1.5 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.decoder.lattice_head                            │ L… │ 3.1 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.quant_conv                                      │ L… │ 8.2 │ e… │
+│    │                                                         │    │   K │    │
+│ 3… │ ldm.vae.post_quant_conv                                 │ L… │ 4.1 │ e… │
+│    │                                                         │    │   K │    │
+└────┴─────────────────────────────────────────────────────────┴────┴─────┴────┘
+Trainable params: 129 M                                                         
+Non-trainable params: 51.1 M                                                    
+Total params: 180 M                                                             
+Total estimated model params size (MB): 722                                     
+Modules in train mode: 7                                                        
+Modules in eval mode: 393                                                       
+Sanity Checking: |          | 0/? [00:00<?, ?it/s]Sanity Checking:   0%|          | 0/1 [00:00<?, ?it/s]Sanity Checking DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s]UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Sanity Checking DataLoader 0: 100%|██████████| 1/1 [00:21<00:00,  0.05it/s]                                                                           Training: |          | 0/? [00:00<?, ?it/s]Training:   0%|          | 0/1 [00:00<?, ?it/s]Epoch 0:   0%|          | 0/1 [00:00<?, ?it/s] UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+Epoch 0: 100%|██████████| 1/1 [00:25<00:00,  0.04it/s]Epoch 0: 100%|██████████| 1/1 [00:25<00:00,  0.04it/s, train/scaled_loss=7.6e-6, train/loss=0.00038, train/sorrogate_objective=-0.000536, train/kl_div=4.54e-6, train/entropy=16.00, train/log_ratio=-0.000228, train/ratio=1.000, train/reward=1.690, train/advantages=8.2e-8]UserWarning: `ModelCheckpoint(monitor='val/reward')` could not find the monitored key in the returned metrics: ['train/scaled_loss', 'train/loss', 'train/sorrogate_objective', 'train/kl_div', 'train/entropy', 'train/log_ratio', 'train/ratio', 'train/reward', 'train/advantages', 'epoch', 'step']. HINT: Did you call `log('val/reward', value)` in the `LightningModule`?
+
+Validation: |          | 0/? [00:00<?, ?it/s][A
+Validation:   0%|          | 0/1 [00:00<?, ?it/s][A
+Validation DataLoader 0:   0%|          | 0/1 [00:00<?, ?it/s][AUserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+UserWarning: Attribute 'encoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['encoder'])`.
+UserWarning: Attribute 'decoder' is an instance of `nn.Module` and is already saved during checkpointing. It is recommended to ignore them using `self.save_hyperparameters(ignore=['decoder'])`.
+
+Validation DataLoader 0: 100%|██████████| 1/1 [00:19<00:00,  0.05it/s][A
+                                                                      [AEpoch 0: 100%|██████████| 1/1 [00:48<00:00,  0.02it/s, train/scaled_loss=7.6e-6, train/loss=0.00038, train/sorrogate_objective=-0.000536, train/kl_div=4.54e-6, train/entropy=16.00, train/log_ratio=-0.000228, train/ratio=1.000, train/reward=1.690, train/advantages=8.2e-8, val/reward=1.480, val/advantages=-1.49e-8]Epoch 0: 100%|██████████| 1/1 [00:48<00:00,  0.02it/s, train/scaled_loss=7.6e-6, train/loss=0.00038, train/sorrogate_objective=-0.000536, train/kl_div=4.54e-6, train/entropy=16.00, train/log_ratio=-0.000228, train/ratio=1.000, train/reward=1.690, train/advantages=8.2e-8, val/reward=1.480, val/advantages=-1.49e-8]`Trainer.fit` stopped: `max_steps=1` reached.
+Epoch 0: 100%|██████████| 1/1 [00:48<00:00,  0.02it/s, train/scaled_loss=7.6e-6, train/loss=0.00038, train/sorrogate_objective=-0.000536, train/kl_div=4.54e-6, train/entropy=16.00, train/log_ratio=-0.000228, train/ratio=1.000, train/reward=1.690, train/advantages=8.2e-8, val/reward=1.480, val/advantages=-1.49e-8]

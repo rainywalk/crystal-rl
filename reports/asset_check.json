@@ -1,0 +1,136 @@
+{
+ "mp_20_all_structure": 45229,
+ "mp_20_all_structure_features.pt": {
+  "type": "Tensor",
+  "shape": [
+   45229,
+   8
+  ]
+ },
+ "mp_20_all_composition_features.pt": {
+  "type": "Tensor",
+  "shape": [
+   45229,
+   512
+  ]
+ },
+ "mp_20_csv_rows": {
+  "train": 27136,
+  "val": 9047,
+  "test": 9046,
+  "total": 45229
+ },
+ "chemeleon2_rl_dng_mp_20": {
+  "n": 10000,
+  "TV_distance_to": {
+   "mp-20 (code dict)": 0.018,
+   "alex-mp-20 train (computed)": 0.1702
+  }
+ },
+ "chemeleon2_rl_dng_alex_mp_20": {
+  "n": 10000,
+  "TV_distance_to": {
+   "mp-20 (code dict)": 0.0126,
+   "alex-mp-20 train (computed)": 0.1717
+  }
+ },
+ "checkpoints/v0.0.1/alex_mp_20/ldm/ldm_null_k744ob4i.ckpt": {
+  "epoch": 2549,
+  "global_step": 757350,
+  "lightning": "2.5.1.post0",
+  "hparam_keys": [
+   "augmentation",
+   "condition",
+   "denoiser",
+   "diffusion_configs",
+   "normalize_latent",
+   "optimizer",
+   "scheduler",
+   "vae_ckpt_path"
+  ],
+  "vae_ckpt_path": "ckpts/alex_mp_20/vae/dng_j1jgz9t0_v1.ckpt"
+ },
+ "checkpoints/v0.0.1/alex_mp_20/ldm/ldm_rl_dng_tuor5vgd.ckpt": {
+  "epoch": 0,
+  "global_step": 8260,
+  "lightning": "2.5.1.post0",
+  "hparam_keys": [
+   "augmentation",
+   "condition",
+   "denoiser",
+   "diffusion_configs",
+   "normalize_latent",
+   "optimizer",
+   "scheduler",
+   "vae_ckpt_path"
+  ],
+  "vae_ckpt_path": "ckpts/alex_mp_20/vae/dng_j1jgz9t0_v1.ckpt"
+ },
+ "checkpoints/v0.0.1/alex_mp_20/vae/dng_j1jgz9t0_v1.ckpt": {
+  "epoch": 2549,
+  "global_step": 757350,
+  "lightning": "2.5.1.post0",
+  "hparam_keys": [
+   "atom_type_predict",
+   "augmentation",
+   "decoder",
+   "encoder",
+   "latent_dim",
+   "loss_weights",
+   "noise",
+   "optimizer",
+   "scheduler",
+   "structure_matcher"
+  ],
+  "vae_ckpt_path": "None"
+ },
+ "checkpoints/v0.0.1/mp_20/ldm/ldm_null_4tfw67aq.ckpt": {
+  "epoch": 4999,
+  "global_step": 530000,
+  "lightning": "2.4.0",
+  "hparam_keys": [
+   "augmentation",
+   "denoiser",
+   "diffusion_configs",
+   "normalize_latent",
+   "optimizer",
+   "scheduler",
+   "vae_ckpt_path"
+  ],
+  "vae_ckpt_path": "ckpts/mp_20/vae/dng_m4owq4i5_v0.ckpt"
+ },
+ "checkpoints/v0.0.1/mp_20/ldm/ldm_rl_dng_xxq3a0mn.ckpt": {
+  "epoch": 0,
+  "global_step": 6432,
+  "lightning": "2.5.1.post0",
+  "hparam_keys": [
+   "augmentation",
+   "denoiser",
+   "diffusion_configs",
+   "normalize_latent",
+   "optimizer",
+   "scheduler",
+   "vae_ckpt_path"
+  ],
+  "vae_ckpt_path": "ckpts/mp_20/vae/dng_m4owq4i5_v0.ckpt"
+ },
+ "checkpoints/v0.0.1/mp_20/vae/dng_m4owq4i5_v0.ckpt": {
+  "epoch": 4099,
+  "global_step": 434600,
+  "lightning": "2.4.0",
+  "hparam_keys": [
+   "atom_type_predict",
+   "augmentation",
+   "decoder",
+   "encoder",
+   "latent_dim",
+   "loss_weights",
+   "noise",
+   "optimizer",
+   "scheduler",
+   "std",
+   "structure_matcher"
+  ],
+  "vae_ckpt_path": "None"
+ }
+}

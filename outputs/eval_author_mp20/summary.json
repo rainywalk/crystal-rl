@@ -1,0 +1,19 @@
+{
+ "structures": "benchmarks/dng/chemeleon2_rl_dng_mp_20.json.gz",
+ "n": 10000,
+ "reference_dataset": "mp-20",
+ "phase_diagram": null,
+ "metrics": [
+  "unique",
+  "novel",
+  "composition_validity",
+  "structure_diversity",
+  "composition_diversity"
+ ],
+ "seconds": 140.1,
+ "avg_unique": 0.7947,
+ "avg_novel": 0.965,
+ "avg_composition_validity": 0.8882,
+ "avg_structure_diversity": 0.4012797478427082,
+ "avg_composition_diversity": 0.030037756488582947
+}

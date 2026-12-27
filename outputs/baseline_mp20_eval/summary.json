@@ -1,0 +1,26 @@
+{
+ "structures": "../outputs/baseline_mp20/structures.json.gz",
+ "n": 10000,
+ "reference_dataset": "mp-20",
+ "phase_diagram": "mp-all",
+ "metrics": [
+  "unique",
+  "novel",
+  "e_above_hull",
+  "composition_validity",
+  "structure_diversity",
+  "composition_diversity"
+ ],
+ "seconds": 696.7,
+ "avg_unique": 0.9623,
+ "avg_novel": 0.7095,
+ "avg_is_metastable": 0.3289,
+ "avg_is_stable": 0.0271,
+ "avg_e_above_hull": 2.9416484992190757,
+ "avg_composition_validity": 0.8735,
+ "avg_structure_diversity": 0.48356513609170704,
+ "avg_composition_diversity": 0.13746118962682283,
+ "avg_MSUN": 0.0769,
+ "avg_SUN": 0.0134,
+ "n_e_above_hull_nan": 178
+}
